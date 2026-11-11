@@ -1,4 +1,7 @@
+#pyrefly: ignore[missing-import]
 from fastapi import APIRouter, UploadFile, File, Form
+from src.core.llm import query_vision_llm
+from ai_engine.extraction.ocr_cleaner import _safe_parse_json, _build_product_data
 from pathlib import Path
 import json
 
@@ -119,23 +122,58 @@ def barcode_lookup(barcode: str = Form(...)):
 async def upload_image(
     image: UploadFile = File(...)
 ):
-
     file_path = UPLOAD_FOLDER / image.filename
     image_bytes = await image.read()
 
     with open(file_path, "wb") as buffer:
         buffer.write(image_bytes)
 
-    pipeline = IngestionPipeline(cleaner=LLMOCRCleaner())
+    product_data = None
+    pipeline_used = "vision_llm"
     fallback_used = False
-    try:
-        product_data = pipeline.process_image(image_bytes)
-    except Exception:
-        product_data = None
-        fallback_used = True
 
+    # 1. Primary: Direct Multimodal Vision Extraction
+    vision_prompt = """Extract product information from this food label.
+Return ONLY a valid JSON object with this schema:
+{
+  "product_name": "string",
+  "brand": "string",
+  "ingredients": ["list of ingredients"],
+  "allergens": ["list of allergens"],
+  "categories": ["list of categories"],
+  "nutrition": {
+    "energy_kcal": null_or_float,
+    "fat_g": null_or_float,
+    "saturated_fat_g": null_or_float,
+    "sugars_g": null_or_float,
+    "sodium_mg": null_or_float,
+    "protein_g": null_or_float,
+    "fiber_g": null_or_float
+  }
+}"""
+    try:
+        vision_resp = query_vision_llm(image_bytes, vision_prompt)
+        if vision_resp and "[ERROR]" not in vision_resp:
+            parsed = _safe_parse_json(vision_resp)
+            if parsed and parsed.get("ingredients"):
+                product_data = _build_product_data(parsed)
+    except Exception as e:
+        print(f"[WARN] Vision path error: {e}", flush=True)
+
+    # 2. Secondary fallback: OCR pipeline
+    if product_data is None:
+        try:
+            pipeline = IngestionPipeline(cleaner=LLMOCRCleaner())
+            product_data = pipeline.process_image(image_bytes)
+            pipeline_used = "ocr_pipeline"
+        except Exception:
+            product_data = None
+
+    # 3. Last-resort fallback: filename inference
     if product_data is None:
         product = _product_from_name(image.filename)
+        fallback_used = True
+        pipeline_used = "mock_fallback"
     else:
         product = _product_to_dict(product_data)
 
@@ -143,6 +181,6 @@ async def upload_image(
         "success": True,
         "filename": image.filename,
         "product": product,
-        "pipeline_used": "real_ingestion_pipeline",
+        "pipeline_used": pipeline_used,
         "fallback_used": fallback_used,
     }

@@ -37,6 +37,7 @@ _allergy_engine = AllergyEngine()
 
 class ProductRequest(BaseModel):
     product_name: str
+    barcode: Optional[str] = None
     ingredients: List[str] = []
     allergens: List[str] = []
     nutrition: dict = {}
@@ -95,8 +96,31 @@ def analyze_product(
 
     # Step 1: Deterministic allergy check
     user_allergies = product_req.user_allergies or []
+    target_uid = None
+    if product_req.user_id:
+        try:
+            target_uid = int(str(product_req.user_id).strip())
+        except (ValueError, TypeError):
+            target_uid = None
+
+    if not user_allergies:
+        try:
+            from app.db.models import User as DBUser
+            db_user = None
+            if target_uid:
+                db_user = db.query(DBUser).filter(DBUser.id == target_uid).first()
+            if not db_user:
+                db_user = db.query(DBUser).order_by(DBUser.id.desc()).first()
+            if db_user:
+                if not target_uid:
+                    target_uid = db_user.id
+                if db_user.allergies:
+                    user_allergies = [a.strip() for a in db_user.allergies.split(",") if a.strip()]
+        except Exception as e:
+            print(f"[WARN] Failed to fetch user allergies: {e}", flush=True)
+
     user = UserProfile(
-        user_id=product_req.user_id or "anonymous",
+        user_id=str(target_uid) if target_uid else (product_req.user_id or "anonymous"),
         name="User",
         allergies=user_allergies,
     )
@@ -143,14 +167,32 @@ def analyze_product(
                 "explanation": explanation,
             })
 
-        # Allergy warning for frontend
-        allergy_warning = None
+        # Allergy warning structure for frontend
         if not allergy_result.is_safe:
             allergy_warning = {
                 "level": allergy_result.warning_level,
                 "matched": allergy_result.matched_allergens,
                 "message": allergy_result.explanation,
             }
+        else:
+            allergy_warning = {
+                "level": "SAFE",
+                "matched": [],
+                "message": allergy_result.explanation or "✓ Safe for your profile allergies: No conflicting allergens detected.",
+            }
+
+        # Healthier alternative recommendation (separate from allergen warning)
+        if not allergy_result.is_safe:
+            rec_message = f"⚠️ ALLERGEN WARNING: Do not consume. Contains {', '.join(allergy_result.matched_allergens).upper()} matching your profile allergy. Choose an allergen-certified safe alternative."
+            rec_type = "allergy_alert"
+        else:
+            # Find a non-allergen takeaway for nutrition recommendation
+            rec_candidates = [
+                t for t in analysis_response.key_takeaways
+                if not t.startswith("✓ No matching") and not t.startswith("🚨") and not t.startswith("⚠ Allergen")
+            ]
+            rec_message = rec_candidates[-1] if rec_candidates else "Compare nutrition labels for a lower-sugar or whole-grain alternative."
+            rec_type = "healthier alternative"
 
         analysis_dict = {
             "product_name": analysis_response.product.product_name,
@@ -166,12 +208,8 @@ def analyze_product(
                 + (analysis_response.summary or "")
             ),
             "recommendation": {
-                "type": "healthier alternative",
-                "message": (
-                    analysis_response.key_takeaways[-1]
-                    if analysis_response.key_takeaways
-                    else "Compare labels for a lower-sodium or higher-fibre alternative."
-                ),
+                "type": rec_type,
+                "message": rec_message,
             },
             "pipeline": "rag_llm",
         }
@@ -183,6 +221,16 @@ def analyze_product(
         sodium = product.nutrition.sodium_mg or 0
         health_score = max(0, min(100, int(100 - sugars * 1.2 - sat_fat * 2.0 - sodium * 0.02)))
 
+        fallback_allergy_warning = {
+            "level": allergy_result.warning_level,
+            "matched": allergy_result.matched_allergens,
+            "message": allergy_result.explanation,
+        } if not allergy_result.is_safe else {
+            "level": "SAFE",
+            "matched": [],
+            "message": allergy_result.explanation or "✓ Safe for your profile allergies: No conflicting allergens detected.",
+        }
+
         analysis_dict = {
             "product_name": product.product_name,
             "health_score": health_score,
@@ -190,27 +238,41 @@ def analyze_product(
             "key_takeaways": [],
             "ingredient_analysis": [{"ingredient": i, "category": "Ingredient", "explanation": ""} for i in product.ingredients],
             "allergens": product.allergens,
-            "allergy_warning": None,
+            "allergy_warning": fallback_allergy_warning,
             "confidence_score": 0.5,
             "health_summary": f"Health Score: {health_score}/100",
-            "recommendation": {"type": "healthier alternative", "message": "Compare labels for lower sugar and sodium alternatives."},
+            "recommendation": {
+                "type": "allergy_alert" if not allergy_result.is_safe else "healthier alternative",
+                "message": (
+                    f"⚠️ ALLERGEN WARNING: Do not consume. Contains {', '.join(allergy_result.matched_allergens).upper()}."
+                    if not allergy_result.is_safe
+                    else "Compare labels for lower sugar and sodium alternatives."
+                ),
+            },
             "pipeline": "deterministic_fallback",
             "fallback_reason": str(exc),
         }
 
     # Save to DB history
     try:
+        raw_uid = str(product_req.user_id).strip() if product_req.user_id else ""
+        saved_uid = int(raw_uid) if raw_uid.isdigit() else 0
+        if saved_uid == 0:
+            from app.db.models import User as DBUser
+            latest_user = db.query(DBUser).order_by(DBUser.id.desc()).first()
+            if latest_user:
+                saved_uid = latest_user.id
         history_entry = AnalysisHistory(
-            user_id=int(product_req.user_id) if (product_req.user_id and product_req.user_id.isdigit()) else 0,
+            user_id=saved_uid,
             product_name=product.product_name,
-            barcode=None,
+            barcode=product_req.barcode,
             ingredients=json.dumps(product.ingredients),
             analysis=json.dumps(analysis_dict),
         )
         db.add(history_entry)
         db.commit()
-    except Exception:
-        pass  # History save is best-effort; never block the response
+    except Exception as e:
+        print(f"[WARN] Failed to save history entry: {e}", flush=True)
 
     return {
         "success": True,

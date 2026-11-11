@@ -11,8 +11,6 @@
     <link rel="stylesheet" href="/static/css/theme.css">
 
     <style>
-        /* AI-generated Markdown content */
-
         .markdown-content {
             padding: 0 24px 20px;
             color: #c2d0e1;
@@ -150,6 +148,54 @@
             background: rgba(255, 195, 77, 0.04);
         }
 
+        .allergy-danger-card {
+            border: 2px solid #ef4444 !important;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(185, 28, 28, 0.14)) !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            animation: pulse-danger 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 35px rgba(239, 68, 68, 0.45); }
+        }
+
+        .allergy-safe-card {
+            border: 1px solid rgba(16, 185, 129, 0.45) !important;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 78, 59, 0.08)) !important;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-radius: 14px;
+        }
+
+        .allergy-pill {
+            display: inline-block;
+            background: #ef4444;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .allergy-match-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(239, 68, 68, 0.35);
+            border: 1px solid rgba(239, 68, 68, 0.8);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
         .empty-result {
             padding: 24px;
             border: 1px solid var(--border, #293b54);
@@ -213,27 +259,33 @@
 
     <script>
         /*
-         * Convert basic Markdown into HTML.
-         * HTML is escaped before Markdown formatting is applied.
+         * Escape HTML-sensitive characters.
+         * Available throughout this script.
          */
+        function escapeHTML(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
 
+        /*
+         * Convert basic Markdown into HTML.
+         * Escape input before applying supported formatting.
+         */
         function renderMarkdown(markdown) {
 
-            if (markdown === null || markdown === undefined || markdown === "") {
+            if (
+                markdown === null ||
+                markdown === undefined ||
+                markdown === ""
+            ) {
                 return "<p>No information available.</p>";
             }
 
-            const escapeHTML = (text) => {
-                return String(text)
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#39;");
-            };
-
             const inlineFormat = (text) => {
-
                 return escapeHTML(text)
                     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
                     .replace(/__(.+?)__/g, "<strong>$1</strong>")
@@ -243,32 +295,31 @@
             };
 
             const cleanedMarkdown = String(markdown)
-                .replace(/^\s*`{3,}[ \t]*(?:html|markdown|md|text)?[ \t]*\r?\n?/i, "")
-                .replace(/\r?\n?[ \t]*`{3,}[ \t]*$/i, "")
+                .replace(
+                    /^\s*`{3,}[ \t]*(?:html|markdown|md|text)?[ \t]*\r?\n?/i,
+                    ""
+                )
+                .replace(/\r?\n?[ \t]*`{3,}[ \t]*$/, "")
                 .trim();
+
             const lines = cleanedMarkdown
                 .replace(/\r\n?/g, "\n")
                 .split("\n");
+
             let html = "";
             let paragraph = [];
             let listType = null;
 
             function closeParagraph() {
-
                 if (paragraph.length > 0) {
-
                     html += `<p>${inlineFormat(paragraph.join(" "))}</p>`;
-
                     paragraph = [];
                 }
             }
 
             function closeList() {
-
                 if (listType !== null) {
-
                     html += listType === "ol" ? "</ol>" : "</ul>";
-
                     listType = null;
                 }
             }
@@ -278,34 +329,30 @@
                 const line = rawLine.trim();
 
                 if (!line) {
-
                     closeParagraph();
                     closeList();
-
                     continue;
                 }
 
-                // Markdown headings: # Heading, ## Heading, ### Heading
+                // Markdown headings: #, ## and ###
 
                 const heading = line.match(/^(#{1,3})\s+(.+)$/);
 
                 if (heading) {
-
                     closeParagraph();
                     closeList();
 
                     const level = heading[1].length;
 
                     html += `<h${level}>${inlineFormat(heading[2])}</h${level}>`;
-
                     continue;
                 }
 
-                // Markdown unordered lists: -, * or +
+                // Unordered lists
 
                 const bullet = line.match(/^[-*+]\s+(.+)$/);
 
-                // Markdown ordered lists: 1. Item, 2. Item, etc.
+                // Ordered lists
 
                 const numbered = line.match(/^\d+[.)]\s+(.+)$/);
 
@@ -316,24 +363,19 @@
                     const requiredType = numbered ? "ol" : "ul";
 
                     if (listType !== requiredType) {
-
                         closeList();
 
                         html += `<${requiredType} class="markdown-list">`;
-
                         listType = requiredType;
                     }
 
                     const item = bullet ? bullet[1] : numbered[1];
 
                     html += `<li>${inlineFormat(item)}</li>`;
-
                     continue;
                 }
 
                 closeList();
-
-                // Continue the current paragraph when a line is ordinary text.
 
                 paragraph.push(line);
             }
@@ -344,136 +386,207 @@
             return html;
         }
 
-
         /*
-         * Existing analysis data source preserved.
+         * Read the existing analysis data.
          */
+        try {
 
-        const data = JSON.parse(
-            sessionStorage.getItem("analysis")
-        );
+            const storedAnalysis = sessionStorage.getItem("analysis");
 
+            const data = storedAnalysis
+                ? JSON.parse(storedAnalysis)
+                : null;
 
-        if (!data || !data.analysis) {
+            const resultElement = document.getElementById("result");
+
+            if (!data || !data.analysis) {
+
+                resultElement.innerHTML = `
+                    <div class="empty-result">
+                        No analysis available. Please analyze a product first.
+                    </div>
+                `;
+
+            } else {
+
+                const a = data.analysis;
+                let html = "";
+
+                // Product name
+                html += `
+                    <div class="result-section">
+                        <h2>${escapeHTML(a.product_name || "Unknown Product")}</h2>
+                    </div>
+                `;
+
+                // Allergy Safety Alert (DANGER or SAFE)
+                if (a.allergy_warning) {
+                    if (a.allergy_warning.level === "DANGER" || a.allergy_warning.level === "WARNING") {
+                        const matchedChips = Array.isArray(a.allergy_warning.matched) && a.allergy_warning.matched.length > 0
+                            ? a.allergy_warning.matched.map(m => `<span class="allergy-match-chip">⚠️ ${escapeHTML(m.toUpperCase())}</span>`).join(" ")
+                            : "";
+
+                        html += `
+                            <div class="allergy-danger-card">
+                                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                                    <div style="font-size: 2.4rem; line-height: 1; flex-shrink: 0;">🚨</div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                                            <span class="allergy-pill">DANGER • ALLERGEN CONFLICT</span>
+                                            <span style="color: #fca5a5; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.05em;">DO NOT CONSUME</span>
+                                        </div>
+                                        <h3 style="color: #fff; margin: 4px 0 8px; font-size: 1.28rem; font-weight: 800; padding: 0; background: transparent;">
+                                            Allergy Danger Detected
+                                        </h3>
+                                        <p style="color: #fee2e2; margin: 0; font-size: 1.02rem; line-height: 1.55; font-weight: 500; padding: 0; background: transparent;">
+                                            ${escapeHTML(a.allergy_warning.message)}
+                                        </p>
+                                        ${matchedChips ? `
+                                            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                                                <span style="color: #fca5a5; font-size: 0.85rem; font-weight: 600;">Conflicting Allergens:</span>
+                                                ${matchedChips}
+                                            </div>
+                                        ` : ""}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else if (a.allergy_warning.level === "SAFE") {
+                        html += `
+                            <div class="allergy-safe-card">
+                                <div style="display: flex; align-items: center; gap: 14px;">
+                                    <div style="font-size: 1.6rem; line-height: 1; flex-shrink: 0;">🛡️</div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="color: #34d399; font-weight: 800; font-size: 0.95rem;">Allergen Safety Check: SAFE</span>
+                                            <span style="background: rgba(16, 185, 129, 0.25); color: #34d399; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">VERIFIED</span>
+                                        </div>
+                                        <p style="color: #94a3b8; margin: 4px 0 0; font-size: 0.88rem; padding: 0; background: transparent;">
+                                            ${escapeHTML(a.allergy_warning.message || "No conflicting allergens detected for your active profile.")}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Overall assessment
+
+                html += `
+                    <div class="result-section">
+                        <h3>Overall Assessment</h3>
+                        <div class="markdown-content">
+                            ${renderMarkdown(a.overall_assessment)}
+                        </div>
+                    </div>
+                `;
+
+                // Ingredient analysis
+
+                html += `
+                    <div class="result-section">
+                        <h3>Ingredient Analysis</h3>
+                        <ul>
+                `;
+
+                if (Array.isArray(a.ingredient_analysis)) {
+
+                    a.ingredient_analysis.forEach(item => {
+
+                        html += `
+                            <li>
+                                <b>${escapeHTML(item.ingredient || "Unknown ingredient")}</b>
+                                — ${escapeHTML(item.category || "Uncategorized")}
+                                <br>
+                                ${renderMarkdown(item.explanation)}
+                            </li>
+                        `;
+
+                    });
+
+                }
+
+                html += `
+                        </ul>
+                    </div>
+                `;
+
+                // Allergen information
+                const allergens = Array.isArray(a.allergens)
+                    ? a.allergens
+                    : [];
+
+                let allergyStatusHtml = "";
+                if (a.allergy_warning && (a.allergy_warning.level === "DANGER" || a.allergy_warning.level === "WARNING")) {
+                    allergyStatusHtml = `
+                        <div style="margin: 0 24px 18px; padding: 12px 16px; border-radius: 10px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; font-weight: 600;">
+                            🚨 <b>Profile Alert:</b> Conflict detected with your profile allergy (${escapeHTML(a.allergy_warning.matched.join(", ").toUpperCase())})!
+                        </div>
+                    `;
+                } else if (a.allergy_warning && a.allergy_warning.level === "SAFE") {
+                    allergyStatusHtml = `
+                        <div style="margin: 0 24px 18px; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; font-size: 0.9rem;">
+                            ✓ <b>Profile Check:</b> No allergens conflicting with your active profile.
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="result-section allergen-section">
+                        <h3>Allergen Information</h3>
+                        <p>
+                            ${allergens.length
+                        ? allergens.map(item => escapeHTML(item)).join(", ")
+                        : "No allergen information available."
+                    }
+                        </p>
+                        ${allergyStatusHtml}
+                    </div>
+                `;
+
+                // Health summary
+
+                html += `
+                    <div class="result-section">
+                        <h3>Health Summary</h3>
+                        <div class="markdown-content">
+                            ${renderMarkdown(a.health_summary)}
+                        </div>
+                    </div>
+                `;
+
+                // Alternative Recommendation
+
+                const recommendation = a.recommendation &&
+                    a.recommendation.message
+                    ? a.recommendation.message
+                    : "No alternative recommendation available.";
+
+                html += `
+                    <div class="result-section">
+                        <h3>Alternative Recommendation</h3>
+                        <div class="markdown-content">
+                            ${renderMarkdown(recommendation)}
+                        </div>
+                    </div>
+                `;
+
+                // Display the report
+
+                resultElement.innerHTML = html;
+            }
+
+        } catch (error) {
+
+            console.error("FoodIntellect result rendering error:", error);
 
             document.getElementById("result").innerHTML = `
                 <div class="empty-result">
-                    No analysis available. Please analyze a product first.
+                    We couldn't display this analysis.
+                    Please return to the home page and analyze the product again.
                 </div>
             `;
-
-        } else {
-
-            const a = data.analysis;
-
-            let html = "";
-
-            // Product name
-
-            html += `
-                <div class="result-section">
-                    <h2>${escapeHTML(String(a.product_name || "Unknown Product"))}</h2>
-                </div>
-            `;
-
-
-            // Overall assessment
-
-            html += `
-                <div class="result-section">
-                    <h3>Overall Assessment</h3>
-
-                    <div class="markdown-content">
-                        ${renderMarkdown(a.overall_assessment)}
-                    </div>
-                </div>
-            `;
-
-
-            // Ingredient analysis
-
-            html += `
-                <div class="result-section">
-                    <h3>Ingredient Analysis</h3>
-                    <ul>
-            `;
-
-            if (Array.isArray(a.ingredient_analysis)) {
-
-                a.ingredient_analysis.forEach(item => {
-
-                    html += `
-                        <li>
-                            <b>${renderMarkdown(item.ingredient)}</b>
-                            — ${renderMarkdown(item.category)}
-                            <br>
-                            ${renderMarkdown(item.explanation)}
-                        </li>
-                    `;
-
-                });
-
-            }
-
-            html += `
-                    </ul>
-                </div>
-            `;
-
-
-            // Allergen information
-
-            const allergens = Array.isArray(a.allergens)
-                ? a.allergens
-                : [];
-
-            html += `
-                <div class="result-section allergen-section">
-                    <h3>Allergen Information</h3>
-
-                    <p>
-                        ${allergens.length
-                    ? allergens.map(item => renderMarkdown(item)).join(", ")
-                    : "No allergen information available."}
-                    </p>
-                </div>
-            `;
-
-
-            // Health summary: Markdown is rendered here.
-
-            html += `
-                <div class="result-section">
-                    <h3>Health Summary</h3>
-
-                    <div class="markdown-content">
-                        ${renderMarkdown(a.health_summary)}
-                    </div>
-                </div>
-            `;
-
-
-            // Recommendation
-
-            html += `
-                <div class="result-section">
-                    <h3>Recommendation</h3>
-
-                    <div class="markdown-content">
-                        ${renderMarkdown(
-                a.recommendation
-                    ? a.recommendation.message
-                    : "No recommendation available."
-            )}
-                    </div>
-                </div>
-            `;
-
-
-            // Display the final report.
-
-            document.getElementById("result").innerHTML = html;
-
         }
     </script>
 

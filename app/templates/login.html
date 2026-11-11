@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Sign In / Register | FoodIntellect</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <style>
+        .auth-container {
+            max-width: 440px;
+            margin: 40px auto;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(16, 27, 45, 0.7);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border, #293b54);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 10px;
+            color: var(--muted, #9aacc3);
+            border: none;
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+
+        .auth-tab.active {
+            background: rgba(66, 231, 228, 0.15);
+            color: var(--teal, #42e7e4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app-shell page-shell">
+        <header class="page-header" style="text-align: center;">
+            <div style="font-size: 1.8rem; margin-bottom: 12px; font-weight: 800; color: var(--teal, #42e7e4); letter-spacing: -0.5px;">🥗 FoodIntellect</div>
+            <span class="eyebrow">FAMILY HEALTH &amp; SECURITY</span>
+            <h1>Secure Your Health Data</h1>
+            <p>Sign in to manage your family's dietary safety profiles and private scan histories.</p>
+        </header>
+
+        <div class="auth-container">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+                <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <section class="panel form-panel" id="loginSection">
+                <div class="panel-title">
+                    <span class="card-icon icon-teal" aria-hidden="true">🔒</span>
+                    <div>
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to access your family profiles.</p>
+                    </div>
+                </div>
+
+                <form id="loginForm" class="profile-form">
+                    <div class="field-group field-full">
+                        <label for="loginEmail">Email address</label>
+                        <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="field-group field-full">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-actions field-full" style="margin-top: 10px;">
+                        <button type="submit" style="width: 100%;">Sign In to FoodIntellect <span aria-hidden="true">→</span></button>
+                        <p id="loginMessage" class="form-message" aria-live="polite" style="margin-top: 12px;"></p>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Register Form -->
+            <section class="panel form-panel" id="registerSection" style="display: none;">
+                <div class="panel-title">
+                    <span class="card-icon icon-amber" aria-hidden="true">✨</span>
+                    <div>
+                        <h2>Create Family Account</h2>
+                        <p>One account for your whole family &amp; children.</p>
+                    </div>
+                </div>
+
+                <form id="registerForm" class="profile-form">
+                    <div class="field-group field-full">
+                        <label for="regName">Account / Main Name</label>
+                        <input type="text" id="regName" placeholder="e.g. Astra, Nishi, Mom" required>
+                    </div>
+                    <div class="field-group field-full">
+                        <label for="regEmail">Family Email</label>
+                        <input type="email" id="regEmail" placeholder="family@example.com" required>
+                    </div>
+                    <div class="field-group field-full">
+                        <label for="regPassword">Create Password</label>
+                        <input type="password" id="regPassword" placeholder="At least 6 characters" minlength="6" required>
+                    </div>
+                    <div class="field-group field-full">
+                        <label for="regAllergies">Known Allergies <span class="optional-label">Optional</span></label>
+                        <input type="text" id="regAllergies" placeholder="e.g. Peanuts, Dairy, Gluten">
+                    </div>
+                    <div class="form-actions field-full" style="margin-top: 10px;">
+                        <button type="submit" style="width: 100%;">Register &amp; Start Protecting <span aria-hidden="true">→</span></button>
+                        <p id="regMessage" class="form-message" aria-live="polite" style="margin-top: 12px;"></p>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <footer class="app-footer" style="margin-top: 40px;">FoodIntellect <span>•</span> Private &amp; encrypted family nutrition data</footer>
+    </main>
+
+    <script>
+        function switchTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('tabLogin').classList.add('active');
+                document.getElementById('tabRegister').classList.remove('active');
+                document.getElementById('loginSection').style.display = 'block';
+                document.getElementById('registerSection').style.display = 'none';
+            } else {
+                document.getElementById('tabRegister').classList.add('active');
+                document.getElementById('tabLogin').classList.remove('active');
+                document.getElementById('registerSection').style.display = 'block';
+                document.getElementById('loginSection').style.display = 'none';
+            }
+        }
+
+        // Login Handler
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const msg = document.getElementById('loginMessage');
+            msg.innerText = "Signing in…";
+            msg.style.color = "var(--muted)";
+
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+                if (data.success && data.user) {
+                    msg.innerText = `✓ ${data.message}`;
+                    msg.style.color = "#42e7e4";
+                    localStorage.setItem("food_intellect_user_id", data.user.id);
+                    localStorage.setItem("food_intellect_user_name", data.user.name);
+                    localStorage.setItem("food_intellect_auth_token", data.token);
+                    setTimeout(() => {
+                        window.location.href = "/";
+                    }, 600);
+                } else {
+                    msg.innerText = data.detail || "Invalid login credentials";
+                    msg.style.color = "#ff6b6b";
+                }
+            } catch (err) {
+                msg.innerText = "Network error signing in.";
+                msg.style.color = "#ff6b6b";
+            }
+        });
+
+        // Register Handler
+        document.getElementById('registerForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const allergies = document.getElementById('regAllergies').value.trim() || null;
+            const msg = document.getElementById('regMessage');
+            msg.innerText = "Creating account…";
+            msg.style.color = "var(--muted)";
+
+            try {
+                const res = await fetch("/api/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, password, allergies })
+                });
+
+                const data = await res.json();
+                if (data.success && data.user) {
+                    msg.innerText = `✓ Account created! Redirecting…`;
+                    msg.style.color = "#42e7e4";
+                    localStorage.setItem("food_intellect_user_id", data.user.id);
+                    localStorage.setItem("food_intellect_user_name", data.user.name);
+                    localStorage.setItem("food_intellect_auth_token", data.token);
+                    setTimeout(() => {
+                        window.location.href = "/profile";
+                    }, 600);
+                } else {
+                    msg.innerText = data.detail || "Registration failed";
+                    msg.style.color = "#ff6b6b";
+                }
+            } catch (err) {
+                msg.innerText = "Network error creating account.";
+                msg.style.color = "#ff6b6b";
+            }
+        });
+    </script>
+</body>
+
+</html>
+

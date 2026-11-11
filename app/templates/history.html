@@ -7,92 +7,226 @@
     <meta name="theme-color" content="#0b1220">
     <title>Analysis History | FoodIntellect</title>
     <link rel="stylesheet" href="/static/css/theme.css">
+    <style>
+        .member-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 0 16px;
+            scrollbar-width: thin;
+        }
+
+        .member-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border, #293b54);
+            background: var(--surface-raised, #142136);
+            color: var(--muted, #9aacc3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .member-tab:hover {
+            color: #fff;
+            border-color: var(--border-strong, #36516c);
+        }
+
+        .member-tab.active {
+            background: rgba(66, 231, 228, 0.15);
+            border-color: var(--teal, #42e7e4);
+            color: var(--teal, #42e7e4);
+            box-shadow: 0 0 14px rgba(66, 231, 228, 0.2);
+        }
+
+        .tab-badge {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 2px 7px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+    </style>
 </head>
 
 <body>
     <main class="app-shell page-shell">
-        <header class="page-header">
-            <a class="back-link" href="/">← Home</a>
-            <span class="eyebrow">YOUR ACTIVITY</span>
-            <h1>Analysis history</h1>
-            <p>Revisit products you've analyzed before.</p>
+        <header class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <a class="back-link" href="/">← Home</a>
+                <span class="eyebrow">YOUR ACTIVITY</span>
+                <h1>Analysis history</h1>
+                <p>Revisit food products analyzed for each family member.</p>
+            </div>
+            <div id="historyAuthActions" style="margin-top: 10px;">
+                <a href="/login" id="historyLoginBtn" class="btn button-secondary" style="font-size: 0.85rem; padding: 8px 16px;">Sign In / Register</a>
+                <button type="button" id="historyLogoutBtn" style="display: none; font-size: 0.85rem; padding: 8px 16px; border-radius: 20px; background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3);">Log Out</button>
+            </div>
         </header>
 
         <section class="panel history-panel">
             <div class="panel-title">
                 <span class="card-icon icon-teal" aria-hidden="true">◷</span>
                 <div>
-                    <h2>Recent analyses</h2>
-                    <p>Your saved product analysis records.</p>
+                    <h2>Family Member Scans</h2>
+                    <p id="userSubtitle">Select a family member to view their scan history.</p>
                 </div>
             </div>
+
+            <!-- Hotstar-style Member Tabs -->
+            <div id="memberTabs" class="member-tabs">
+                <span class="loading-state">Loading family profiles…</span>
+            </div>
+
             <div id="history" class="history-list">
-                <div class="loading-state"><span class="loading-dot"></span> Loading your history…</div>
+                <div class="loading-state"><span class="loading-dot"></span> Loading history…</div>
             </div>
         </section>
-        <footer class="app-footer">FoodIntellect <span>•</span> Your food journey at a glance</footer>
+        <footer class="app-footer">FoodIntellect <span>•</span> Family food history &amp; allergen insights</footer>
     </main>
 
     <script>
-        const userId = 1;
+        let currentUserId = localStorage.getItem("food_intellect_user_id");
+        let allProfiles = [];
 
-        async function loadHistory() {
-
-            const response =
-                await fetch(
-                    `/api/user/history/${userId}`
-                );
-
-            const data =
-                await response.json();
-
-            const container =
-                document.getElementById("history");
-
-            if (
-                !data.history ||
-                data.history.length === 0
-            ) {
-
-                container.innerHTML =
-                    "<p>No analysis history found.</p>";
-
-                return;
+        async function init() {
+            try {
+                const res = await fetch("/api/user/profiles");
+                const data = await res.json();
+                if (data.success && data.profiles && data.profiles.length > 0) {
+                    allProfiles = data.profiles;
+                    if (!currentUserId || !allProfiles.some(p => p.id == currentUserId)) {
+                        currentUserId = allProfiles[0].id;
+                        localStorage.setItem("food_intellect_user_id", currentUserId);
+                    }
+                    renderTabs();
+                    loadHistory(currentUserId);
+                } else {
+                    document.getElementById("history").innerHTML = "<p>No profiles found. Go to <a href='/profile'>Profile</a> to create one.</p>";
+                }
+            } catch (e) {
+                console.error("Init error:", e);
             }
-
-            let html = "";
-
-            data.history.forEach(item => {
-
-                html += `
-
-            <div class="history-card">
-
-                <h3>
-                    ${item.product_name}
-                </h3>
-
-                <p>
-                    Barcode:
-                    ${item.barcode || "N/A"}
-                </p>
-
-                <p>
-                    Date:
-                    ${item.created_at}
-                </p>
-
-            </div>
-
-        `;
-
-            });
-
-            container.innerHTML = html;
-
         }
 
-        loadHistory();
+        function renderTabs() {
+            const tabsContainer = document.getElementById("memberTabs");
+            let html = "";
+            allProfiles.forEach(p => {
+                const isActive = p.id == currentUserId;
+                html += `
+                    <button class="member-tab ${isActive ? 'active' : ''}" onclick="switchMember(${p.id})">
+                        <span>👤 ${p.name}</span>
+                        <span class="tab-badge">${p.scan_count || 0}</span>
+                    </button>
+                `;
+            });
+            html += `
+                <a href="/profile" class="member-tab" style="border-style: dashed; color: var(--teal);">
+                    + Add Member
+                </a>
+            `;
+            tabsContainer.innerHTML = html;
+        }
+
+        function switchMember(userId) {
+            currentUserId = userId;
+            localStorage.setItem("food_intellect_user_id", userId);
+            renderTabs();
+            loadHistory(userId);
+        }
+
+        async function loadHistory(userId) {
+            const container = document.getElementById("history");
+            container.innerHTML = '<div class="loading-state"><span class="loading-dot"></span> Loading history…</div>';
+
+            try {
+                const response = await fetch(`/api/user/history/${userId}`);
+                const data = await response.json();
+
+                const subtitle = document.getElementById("userSubtitle");
+                if (data.user_name && subtitle) {
+                    subtitle.innerText = `Saved product analysis records for ${data.user_name}.`;
+                }
+
+                if (!data.history || data.history.length === 0) {
+                    container.innerHTML = `<p style="padding: 24px; text-align: center; color: var(--muted, #9aacc3);">No analysis history found for ${data.user_name || "this member"}. <br><a href="/" style="color: var(--teal); display: inline-block; margin-top: 10px;">Scan a product on Home →</a></p>`;
+                    return;
+                }
+
+                let html = "";
+                data.history.forEach(item => {
+                    html += `
+                        <div class="history-card" style="cursor: pointer; transition: transform 0.2s;" onclick="viewHistory(${item.id})">
+                            <h3>${item.product_name}</h3>
+                            <p>Barcode: ${item.barcode || "N/A"}</p>
+                            <p>Date: ${item.created_at}</p>
+                            <span style="color: var(--teal, #42e7e4); font-size: 0.85rem;">Click to view report →</span>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = "<p>Error loading history.</p>";
+            }
+        }
+
+        async function viewHistory(id) {
+            try {
+                const uid = currentUserId || localStorage.getItem("food_intellect_user_id") || "";
+                const res = await fetch(`/api/user/analysis/${id}?user_id=${uid}`);
+                const data = await res.json();
+                if (data.success) {
+                    sessionStorage.setItem("analysis", JSON.stringify(data));
+                    window.location.href = "/result";
+                }
+            } catch (e) {
+                alert("Could not load analysis details.");
+            }
+        }
+
+        async function handleHistoryLogout() {
+            try {
+                await fetch("/api/auth/logout", { method: "POST" });
+            } catch (e) {}
+            localStorage.removeItem("food_intellect_auth_token");
+            localStorage.removeItem("food_intellect_user_id");
+            localStorage.removeItem("food_intellect_user_name");
+            sessionStorage.clear();
+            window.location.href = "/login";
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await fetch("/api/auth/me");
+                const data = await res.json();
+                const loginBtn = document.getElementById("historyLoginBtn");
+                const logoutBtn = document.getElementById("historyLogoutBtn");
+                if (data.authenticated && data.user) {
+                    if (loginBtn) loginBtn.style.display = "none";
+                    if (logoutBtn) {
+                        logoutBtn.style.display = "inline-block";
+                        logoutBtn.innerText = `Log Out (${data.user.name})`;
+                        logoutBtn.onclick = handleHistoryLogout;
+                    }
+                } else {
+                    localStorage.removeItem("food_intellect_auth_token");
+                    localStorage.removeItem("food_intellect_user_id");
+                    localStorage.removeItem("food_intellect_user_name");
+                    sessionStorage.clear();
+                    window.location.href = "/login";
+                }
+            } catch (e) {
+                console.error("Auth check error:", e);
+            }
+        }
+        checkAuth();
+
+        init();
     </script>
 </body>
 

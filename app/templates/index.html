@@ -7,6 +7,43 @@
     <meta name="theme-color" content="#0b1220">
     <title>FoodIntellect | AI Food Intelligence</title>
     <link rel="stylesheet" href="/static/css/theme.css">
+    <style>
+        .profile-switcher-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(20, 33, 54, 0.85);
+            border: 1px solid var(--border, #293b54);
+            padding: 5px 14px;
+            border-radius: 20px;
+        }
+
+        .profile-switcher-select {
+            background: transparent;
+            color: var(--teal, #42e7e4);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .profile-switcher-select option {
+            background: var(--surface, #101b2d);
+            color: #fff;
+        }
+
+        .member-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            border-radius: 16px;
+            background: rgba(66, 231, 228, 0.06);
+            border: 1px solid rgba(66, 231, 228, 0.25);
+        }
+    </style>
 </head>
 
 <body>
@@ -25,7 +62,20 @@
                     <small>AI FOOD INTELLIGENCE</small>
                 </span>
             </a>
-            <span class="topbar-label"><span class="status-dot"></span> Smarter food choices</span>
+
+            <!-- Quick Member Switcher & Auth in Header -->
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="profile-switcher-pill">
+                    <span style="font-size: 0.8rem; color: var(--muted, #9aacc3);">Scanning for:</span>
+                    <select id="headerProfileSelect" class="profile-switcher-select" aria-label="Select family profile">
+                        <option value="">Loading profiles…</option>
+                    </select>
+                </div>
+                <div id="authActions">
+                    <a href="/login" id="loginLink" class="btn button-secondary" style="font-size: 0.82rem; padding: 6px 14px; border-radius: 20px;">Sign In</a>
+                    <button type="button" id="logoutBtn" style="display:none; font-size: 0.82rem; padding: 6px 14px; border-radius: 20px; background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3);">Log Out</button>
+                </div>
+            </div>
         </header>
 
         <section class="hero-panel">
@@ -47,6 +97,23 @@
                 <span class="orbit-dot dot-three"></span>
             </div>
         </section>
+
+        <!-- Active Member Protection Status Banner -->
+        <div id="memberProtectionBanner" class="member-banner">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="font-size: 1.6rem;">🛡️</span>
+                <div>
+                    <span
+                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--teal, #42e7e4); font-weight: 700; letter-spacing: 0.5px;">Active
+                        Family Protection</span>
+                    <div id="memberBannerText" style="font-size: 1rem; font-weight: 600; color: #fff;">Scanning for
+                        Member</div>
+                </div>
+            </div>
+            <a href="/profile"
+                style="font-size: 0.88rem; color: var(--teal, #42e7e4); text-decoration: underline;">Switch / Add Family
+                Member →</a>
+        </div>
 
         <section class="section-heading">
             <div>
@@ -110,7 +177,7 @@
                 </div>
                 <div>
                     <span class="eyebrow">FOOD Q&amp;A</span>
-                    <h2>Ask FoodIntellect</h2>
+                    <h2 id="chatHeading">Ask FoodIntellect</h2>
                     <p>Have a question about ingredients, nutrition or allergens?</p>
                 </div>
             </div>
@@ -123,7 +190,7 @@
         </section>
 
         <nav class="bottom-nav" aria-label="Main navigation">
-            <a href="/profile"><span class="nav-symbol">◎</span><span>Profile</span></a>
+            <a href="/profile"><span class="nav-symbol">◎</span><span>Family Profiles</span></a>
             <a href="/history"><span class="nav-symbol">◷</span><span>History</span></a>
         </nav>
 
@@ -131,16 +198,103 @@
     </main>
 
     <script>
+        let homeProfiles = [];
+
+        async function handleLogout() {
+            try {
+                await fetch("/api/auth/logout", { method: "POST" });
+            } catch (e) {}
+            localStorage.removeItem("food_intellect_auth_token");
+            localStorage.removeItem("food_intellect_user_id");
+            localStorage.removeItem("food_intellect_user_name");
+            sessionStorage.clear();
+            window.location.href = "/login";
+        }
+
+        async function initFamilyProfiles() {
+            try {
+                const res = await fetch("/api/user/profiles");
+                const data = await res.json();
+                if (data.success && data.profiles && data.profiles.length > 0) {
+                    homeProfiles = data.profiles;
+                    const select = document.getElementById("headerProfileSelect");
+                    select.innerHTML = "";
+
+                    let activeId = localStorage.getItem("food_intellect_user_id");
+                    if (!activeId || !homeProfiles.some(p => p.id == activeId)) {
+                        activeId = homeProfiles[0].id;
+                        localStorage.setItem("food_intellect_user_id", activeId);
+                    }
+
+                    homeProfiles.forEach(p => {
+                        const opt = document.createElement("option");
+                        opt.value = p.id;
+                        opt.textContent = p.name;
+                        if (p.id == activeId) opt.selected = true;
+                        select.appendChild(opt);
+                    });
+
+                    updateActiveBanner(activeId);
+
+                    select.addEventListener("change", (e) => {
+                        const newId = e.target.value;
+                        localStorage.setItem("food_intellect_user_id", newId);
+                        updateActiveBanner(newId);
+                    });
+                }
+            } catch (e) {
+                console.error("Failed to load header profiles:", e);
+            }
+        }
+
+        function updateActiveBanner(id) {
+            const p = homeProfiles.find(x => x.id == id);
+            if (!p) return;
+            const allergies = p.allergies ? `Allergies: ${p.allergies}` : "No known allergies";
+            const diet = p.dietary_preference ? ` • ${p.dietary_preference}` : "";
+            document.getElementById("memberBannerText").innerText = `Protecting ${p.name} (${allergies}${diet})`;
+            document.getElementById("chatHeading").innerText = `Ask FoodIntellect (Advising for ${p.name})`;
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await fetch("/api/auth/me");
+                const data = await res.json();
+                if (!data.authenticated || !data.user) {
+                    localStorage.removeItem("food_intellect_auth_token");
+                    localStorage.removeItem("food_intellect_user_id");
+                    localStorage.removeItem("food_intellect_user_name");
+                    sessionStorage.clear();
+                    window.location.href = "/login";
+                    return;
+                }
+                const loginLink = document.getElementById("loginLink");
+                const logoutBtn = document.getElementById("logoutBtn");
+                if (loginLink) loginLink.style.display = "none";
+                if (logoutBtn) {
+                    logoutBtn.style.display = "inline-block";
+                    logoutBtn.innerText = `Log Out (${data.user.name})`;
+                    logoutBtn.onclick = handleLogout;
+                }
+            } catch (e) {
+                console.error("Auth check error:", e);
+            }
+        }
+
+        checkAuth();
+        initFamilyProfiles();
+
         document.getElementById('chat-send').addEventListener('click', async () => {
             const prompt = document.getElementById('chat-prompt').value.trim();
             if (!prompt) return;
             const respEl = document.getElementById('chat-response');
             respEl.innerHTML = '<em>Thinking…</em>';
+            const userId = parseInt(localStorage.getItem('food_intellect_user_id')) || null;
             try {
                 const r = await fetch('/api/chat/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt })
+                    body: JSON.stringify({ prompt, user_id: userId })
                 });
                 const data = await r.json();
                 respEl.textContent = data.answer;
@@ -149,7 +303,7 @@
             }
         });
     </script>
-    <script src="/static/js/app.js"></script>
+    <script src="/static/js/app.js?v=2.0"></script>
 </body>
 
 </html>

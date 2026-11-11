@@ -139,6 +139,7 @@ class MockOCRCleaner:
 
 class ChatRequest(BaseModel):
     prompt: str = Field(..., description="User question")
+    user_id: Optional[int] = Field(default=None, description="Optional user ID for dietary profile context")
 
 class ChatResponse(BaseModel):
     success: bool

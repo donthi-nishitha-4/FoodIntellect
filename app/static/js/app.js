@@ -1,126 +1,59 @@
-document
-.getElementById("barcodeForm")
-.addEventListener("submit", async function(e) {
-
+document.getElementById("barcodeForm").addEventListener("submit", async function (e) {
     e.preventDefault();
+    const barcode = document.getElementById("barcode").value;
+    const formData = new FormData();
 
-
-    const barcode =
-        document.getElementById("barcode").value;
-
-
-    const formData =
-        new FormData();
-
-    formData.append(
-        "barcode",
-        barcode
+    formData.append("barcode", barcode);
+    const response = await fetch("/api/ingest/barcode",
+        {
+            method: "POST",
+            body: formData
+        }
     );
 
-
-    const response =
-        await fetch(
-            "/api/ingest/barcode",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
-
-
-    const data =
-        await response.json();
-
-
+    const data = await response.json();
     if (data.success) {
-
         await analyzeProduct(
             data.product
         );
-
     }
-
 });
 
 
-document
-.getElementById("imageForm")
-.addEventListener("submit", async function(e) {
-
+document.getElementById("imageForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-
-
-    const image =
-        document.getElementById(
-            "foodImage"
-        ).files[0];
-
-
-    const formData =
-        new FormData();
-
-    formData.append(
-        "image",
-        image
+    const image = document.getElementById("foodImage").files[0];
+    const formData = new FormData();
+    formData.append("image", image);
+    const response = await fetch("/api/ingest/image",
+        {
+            method: "POST",
+            body: formData
+        }
     );
-
-
-    const response =
-        await fetch(
-            "/api/ingest/image",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
-
-
-    const data =
-        await response.json();
-
+    const data = await response.json();
 
     if (data.success) {
-
         await analyzeProduct(
             data.product
         );
-
     }
-
 });
 
 
 async function analyzeProduct(product) {
+    const userId = localStorage.getItem("food_intellect_user_id") || "1";
+    product.user_id = userId;
 
-    const response =
-        await fetch(
-            "/api/analyze/",
-            {
+    const response = await fetch("/api/analyze/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(product)
+    });
 
-                method: "POST",
-
-                headers: {
-                    "Content-Type":
-                        "application/json"
-                },
-
-                body: JSON.stringify(product)
-
-            }
-        );
-
-
-    const data =
-        await response.json();
-
-
-    sessionStorage.setItem(
-        "analysis",
-        JSON.stringify(data)
-    );
-
-
-    window.location.href =
-        "/result";
-
+    const data = await response.json();
+    sessionStorage.setItem("analysis", JSON.stringify(data));
+    window.location.href = "/result";
 }

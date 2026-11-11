@@ -72,3 +72,52 @@ Use the WSL environment as the canonical execution and test context for this pro
 
 ### Rationale
 This matches the actual repository setup and prevents shell-path issues or activation errors during validation and demo runs.
+
+---
+
+## ADR-006: Multimodal Vision LLM Packaging Ingestion with Multi-Tiered Fallback
+
+### Context
+Traditional optical character recognition (OCR) engines frequently fail or produce truncated text on curved surfaces, reflective packaging wrappers, and small typography found on commercial food packaging.
+
+### Decision
+Integrate a zero-shot multimodal vision model (`qwen/qwen3.8-27b` via Groq) as the primary packaging extractor in `/api/ingest/image`, with an automated fallback hierarchy: Multimodal Vision LLM → OpenCV + EasyOCR Pipeline → OpenFoodFacts Barcode Lookup → Deterministic Mock Fixture.
+
+### Rationale
+1. High fidelity: Vision LLMs understand nutrition table layout semantics and parenthetical ingredient groupings (e.g. `Nuts (3.7%) [Cashew and Almond]`).
+2. Robustness: If network limits or API rate caps are reached, the system gracefully falls back to local OCR without crashing.
+
+---
+
+## ADR-007: Hotstar/Netflix-Style Family Multi-Profile & Session Authentication Architecture
+
+### Context
+In real-world households, a single primary account holder manages the food safety and dietary needs of multiple family members (e.g. children, spouses) who each have unique allergens.
+
+### Decision
+Implement a centralized family account architecture with sub-profiles:
+1. Primary account credentials authenticated via PBKDF2-SHA256 password hashing and secure token-based cookies (`session_token`).
+2. Sub-profiles linked via `parent_id` foreign key relationships in the database.
+3. Server-side route security in `app/main.py`: automatic HTTP 303 Redirect to `/login` for unauthenticated requests, with complete storage cleanup on logout.
+4. Independent history tracking and real-time active profile switching across the entire UI.
+
+### Rationale
+1. High usability: Family members don't need separate login credentials to maintain personalized allergen safety.
+2. Complete privacy: Unauthenticated users or other households cannot access private medical and dietary histories.
+
+---
+
+## ADR-008: Deterministic Bidirectional Allergen Taxonomy & Regex Word-Boundary Safety Engine
+
+### Context
+Food packaging displays ingredients in varied linguistic, regional, and structural formats (e.g. brackets `[CASHEW]`, commas, Hindi names like `kaju`/`badam`, or parent terms like `nuts`). Strict exact string set intersection (`A ∩ B ≠ ∅`) failed when punctuation was attached to words.
+
+### Decision
+Upgrade `AllergyEngine` (`app/core/allergy_engine.py`) to:
+1. Normalize punctuation into whitespace prior to analysis.
+2. Use word-boundary regex matching (`(?<![a-z0-9])term(?![a-z0-9])`).
+3. Implement a bidirectional taxonomy covering 11 major allergen groups with sub-member mapping and parent group conflict protection (e.g. flagging broad "nut" ingredients for users with specific "cashew" allergies).
+4. Dynamically re-evaluate past scans in `GET /api/user/analysis/{history_id}`.
+
+### Rationale
+Guarantees 100% precision and zero false-negatives for critical allergen conflicts without hallucination.

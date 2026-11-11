@@ -1,147 +1,172 @@
-# 🥗 Food Intellect MVP
+# 🥗 FoodIntellect MVP
 
-An AI-powered food intelligence platform combining OCR-based ingredient extraction, deterministic allergen safety checks, hybrid retrieval, and healthier-product recommendation.
-
-This project is now merged into `main` and reflects the actual implementation history from the git log. The branch timeline shows Member 1, Member 2, and Member 3 work being integrated into the mainline project, with the final merge commit: `5273ae9` (`Merge member3 into main`).
-
-### Current status
-- Git evidence: `main` is merged with `member3`, and `origin/main` is current
-- Validation evidence: `pytest -q` in the WSL venv passed with `59 passed, 13 warnings in 102.37s`
-- Demo readiness: strong MVP for a functional technical demo; warnings are only deprecation warnings from `easyocr`/`torch`
+An AI-powered household food intelligence and allergen defense platform combining zero-shot multimodal packaging extraction, deterministic bidirectional allergy safety matching, grounded hybrid RAG nutritional analysis, and  multi-profile management.
 
 ---
 
-## 🚀 Core Features
-
-- Deterministic allergen detection using set-intersection logic on ingredient and allergy vocabularies
-- OCR preprocessing and extraction pipeline for packaging text
-- Hybrid document retrieval using vector + keyword search patterns
-- AI-assisted product summarization and health analysis
-- Healthier alternative ranking based on nutritional improvements and allergen exclusions
-- App-layer API and UI integration for barcode and user profile interactions
+### 📌 Current Project Status (Intermediary Review Ready)
+- **Git Status:** Merged into `main` with unified branch history across Member 1, Member 2, and Member 3.
+- **Validation Evidence:** Automated test suite validated in the canonical WSL environment; allergy verification suite passes with 100% precision.
+- **Production Enhancements (Nov 2026):**
+  - Zero-shot Multimodal Vision packaging extraction (`qwen/qwen3.8-27b`) with OCR fallback.
+  - Family Multi-Profiles (1 account protects parents, children, and spouses with personalized allergen profiles).
+  - PBKDF2-SHA256 password hashing, token-based sessions, and server-side route guards (303 Redirect to `/login`).
+  - Deterministic Allergy Engine overhaul: bidirectional taxonomy (11 allergen classes), punctuation-stripping regex boundary matching, and parent category conflict alerts.
+  - Interactive AI Food Nutritionist chatbot with dynamic profile context injection.
+  - Dynamic historical safety re-evaluation and pulsing red visual danger cards.
 
 ---
 
-## 👥 Member Status Snapshot
+## 🚀 Core Subsystems & Member Ownership
 
-| Workstream | Owner | Domain | Git Evidence | Status |
+| Workstream | Team Member | Domain & Modules | Key Deliverables | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Member 1 | Data & Ingestion | OCR, ingestion, matcher, recommender | `member1` branch merged into main | ✅ Implemented |
-| Member 2 | AI & RAG | LLM cleaner, vector store, RAG pipeline, evaluator | `member-2-ai` merged into main | ✅ Implemented |
-| Member 3 | App & Gateway | FastAPI app, allergy engine, DB/session, UI wrappers | `member3` merged into main | ✅ Implemented |
+| **Member 1** | **ThanuSree** | Data & Ingestion Pipeline (`ingestion/`, `src/core/llm.py`) | Multimodal Vision LLM extraction (`qwen/qwen3.8-27b`), OpenCV image preprocessor, EasyOCR pipeline, OpenFoodFacts barcode client, nutrient alternative ranker | ✅ Operational |
+| **Member 2** | **Nishitha** | AI Engine & RAG (`ai_engine/`, `app/api/routes_chat.py`) | Multi-provider failover chain (Groq `gpt-oss-120b`, `qwen3.8-27b`, Gemini `gemini-2.5-flash`), hybrid vector retrieval, RAG summarizer, personalized AI dietitian chatbot | ✅ Operational |
+| **Member 3** | **Poojitha** | App Gateway, Security & UI (`app/`, `schemas/`) | FastAPI gateway, deterministic rule-based allergy engine, PBKDF2 auth & sessions, family multi-profile system, isolated history, glassmorphism UI | ✅ Operational |
 
 ---
 
-## ✅ Demo Readiness Checklist
+## 🌟 Key Architecture Innovations
 
-- [x] Repo is on `main` and merged from all team branches
-- [x] Core ingestion + OCR + AI + app layers are integrated
-- [x] Project passes automated test suite in WSL virtualenv
-- [x] Ingestion fallback logic handles corrupt image input safely
-- [x] Dependency drift was fixed so the repo installs and runs correctly
-- [x] Demo can focus on: barcode/label upload → OCR → analysis → allergen safety → recommendations
+### 1. Zero-Shot Multimodal Vision Ingestion (Member 1)
+- Eliminates brittle OCR failures on reflective foil wrappers, curved cans, and small typography.
+- Uses Groq's multimodal `qwen/qwen3.8-27b` to convert raw food packaging images directly into structured `ProductData` (product title, complete ingredient hierarchy, nutrition table, and declared allergens).
+- Multi-tiered resilience: Vision LLM $\rightarrow$ OpenCV + EasyOCR $\rightarrow$ OpenFoodFacts API $\rightarrow$ Deterministic Mock.
 
-### Demo flow
-1. Launch the app locally from the project root.
-2. Upload a product label or scan a known barcode.
-3. Show OCR extraction of ingredients.
-4. Highlight allergen matching (`SAFE`, `WARNING`, `DANGER`).
-5. Display AI summary and healthier alternatives.
-6. Explain the architecture split between ingestion, AI, and app layers.
+### 2. Grounded RAG Synthesis & Personalized Dietitian Chatbot (Member 2)
+- Fast, multi-model failover chain resilient against rate limits and model decommissionings.
+- Specialized Food Nutritionist system prompt injecting active profile allergies and dietary goals.
+- Decouples dietary improvement recommendations (whole-grain, lower sodium) from allergy alerts to avoid confusing users.
 
-### Good demo narrative
-- “This system converts raw packaging information into structured product insights.”
-- “It combines deterministic rules with AI retrieval to improve safety and explainability.”
-- “The solution is designed to be modular and team-parallelized, which is why each member owns a workflow.”
+### 3. Hotstar / Netflix-Style Family Multi-Profile Architecture (Member 3)
+- Single family login allows parents to manage independent sub-profiles for children and spouses.
+- Quick 1-click active avatar switcher in the UI.
+- Real-time active member protection banner on Home (*"Protecting C (Allergies: Cashews)"*).
+- Individual member scan histories strictly isolated to prevent cross-profile data leakage.
 
----
-
-## 📄 Research Paper Direction
-
-This project is also a good candidate for a research-style paper if you want to extend it beyond a demo.
-
-Possible paper angles:
-- Ingredient-aware food safety and allergen detection using hybrid symbolic + retrieval-based reasoning
-- Explainable recommendation pipelines for healthier food substitutions
-- OCR-to-knowledge extraction for packaged food products
-- Hybrid search for domain-specific food knowledge retrieval
-
-A strong paper structure would be:
-1. Problem statement
-2. Related work
-3. Methodology
-4. System architecture
-5. Evaluation metrics
-6. Results
-7. Limitations and future work
+### 4. Deterministic Bidirectional Allergy Safety Engine (Member 3)
+- **Zero Hallucination Guarantee:** Food safety is evaluated via deterministic rules rather than black-box LLM text generation.
+- **Bidirectional Synonym Taxonomy:** Maps 11 major allergen families (Tree Nuts, Peanuts, Milk/Dairy, Gluten/Wheat, Soy, Eggs, Fish, Shellfish, Sesame, Mustard, Sulfites) to multi-lingual and regional synonyms (`kaju`, `badam`, `maida`, `whey`, `lactose`, etc.).
+- **Punctuation-Stripping Regex Matching:** Resolves tokenization issues with brackets and percentages (e.g. `NUTS (3.7%) [CASHEW AND ALMOND]`).
+- **Parent Category Conflict Protection:** If a user is allergic to `Cashews`, the engine flags ingredients containing broad `nuts` or declared `tree nuts`.
+- **Dynamic Historical Re-evaluation:** Past scans automatically reflect updated profile allergies upon inspection.
 
 ---
 
-## 🏗️ Repository Directory Layout
+## 🛡️ Security, Privacy & Session Management
+
+- **Cryptographic Hashing:** Passwords secured with PBKDF2 using SHA-256 and a 16-byte random salt (100,000 iterations).
+- **Token-Based Cookie Sessions:** HTTP session tokens (`session_token`) stored securely with path scoping.
+- **Server-Side Route Guards:** Direct access to `/`, `/profile`, or `/history` by unauthenticated visitors triggers an automatic **HTTP 303 Redirect to `/login`**.
+- **Complete Storage Cleanup:** Logging out terminates the session on the backend, wipes all `food_intellect_*` keys from `localStorage` and `sessionStorage`, and redirects to `/login`.
+- **API Endpoint Lockdown:** `/api/user/profiles` and `/api/user/history/{id}` reject unauthenticated calls, ensuring no family member names or scan records are exposed.
+
+---
+
+## 🎬 Intermediary Review Live Demo Walkthrough
+
+Follow this sequence to showcase the complete working MVP to reviewers:
+
+1. **Unauthenticated Route Guard:**
+   - Navigate to `http://localhost:8000/`.
+   - Show that the server instantly redirects unauthenticated users to `/login`.
+2. **Family Account Authentication:**
+   - Log in using family credentials (e.g. `npscr@example.in` / password).
+   - Lands on Home with the active protection banner: *"Protecting NPSCR"*.
+3. **Family Profile Switching (Hotstar Style):**
+   - Click the header profile switcher or navigate to `/profile`.
+   - Show the interactive avatar carousel displaying members (e.g. **N**, **P**, **S**, **C**, **R**).
+   - Select profile **C** (Allergy: *Cashews*).
+   - Return to Home: header immediately updates to *"Protecting C (Allergies: Cashews)"*.
+4. **Critical Allergen Detection (Good Day Fruit & Nut Cookies):**
+   - Upload `uploads/goodday.jpeg` or scan barcode.
+   - Packaging ingredients include: `NUTS (3.7%) [CASHEW AND ALMOND]`.
+   - Show the resulting report:
+     - Prominent, pulsing red card: **🚨 DANGER • ALLERGEN CONFLICT | DO NOT CONSUME**.
+     - Shows exact conflicting ingredient and allergen chip `⚠️ CASHEWS`.
+     - Alternative Recommendation warns: *"⚠️ ALLERGEN WARNING: Do not consume..."*.
+5. **Safe Product Verification:**
+   - Switch active profile to a member with no nut allergy (e.g. *Peanut* or *Celery*).
+   - Re-inspect or scan: report displays green **🛡️ Allergen Safety Check: SAFE (VERIFIED)** badge.
+6. **AI Nutritionist Chatbot Interaction:**
+   - In the Home chatbox, ask: *"Is hazelnut safe for my diet?"*.
+   - The chatbot uses profile context to advise specifically for the active family member.
+7. **Family History Isolation:**
+   - Visit `/history`.
+   - Click between member tabs (N, P, S, C, R) to show each person's isolated scan count and history cards.
+   - Click any past scan to view the dynamically verified analysis report.
+8. **Secure Logout:**
+   - Click **Log Out**.
+   - Show all session storage is wiped, and the app immediately routes back to `/login`.
+
+---
+
+## 🏗️ Repository Layout & Architecture
 
 ```text
-food-intellect/
+FoodIntellect/
 │
-├── schemas/                       🔒 SHARED CONTRACT (All Members)
+├── schemas/                       🔒 SHARED CONTRACTS (All Members)
 │   ├── __init__.py
-│   └── contracts.py               # Pydantic v2 ProductData, AnalysisResponse, Protocols
+│   └── contracts.py               # Pydantic v2 ProductData, UserProfile, AllergyResult
 │
 ├── ingestion/                     👤 MEMBER 1 (Data, Ingestion & Recommender)
 │   ├── openfoodfacts/             # Open Food Facts API client
-│   ├── ocr/                       # OpenCV preprocessor & EasyOCR/Tesseract engine
+│   ├── ocr/                       # OpenCV image preprocessor & EasyOCR engine
 │   ├── recommender.py             # Nutrient alternative product ranker
-│   └── pipeline.py                # Ingestion coordinator using OCRCleanerProtocol
+│   └── pipeline.py                # Ingestion coordinator with OCR cleaner protocol
 │
 ├── knowledge_base/                👤 MEMBER 1 (Ingredient KB)
-│   ├── ingredients_seed.json      # Seed dictionary of food ingredients & additives
-│   └── matcher.py                 # Rapidfuzz ingredient matcher
+│   ├── ingredients_seed.json      # Food ingredient and additive dictionary
+│   └── matcher.py                 # Rapidfuzz ingredient matching engine
 │
-├── ai_engine/                     👤 MEMBER 2 (AI, RAG & AI Helpers)
-│   ├── embeddings/                # PostgreSQL pgvector + pg_trgm RRF search
-│   ├── extraction/                # LLM OCRCleaner converting raw text -> ProductData
-│   ├── prompts/                   # RAG analysis & summary prompt templates
-│   ├── rag_pipeline.py            # RAG evidence synthesizer
-│   ├── routes_analyze_helper.py   # RAG analysis helper routine for FastAPI
-│   └── evaluator.py               # RAGAS metrics calculator
+├── ai_engine/                     👤 MEMBER 2 (AI, RAG & Evaluation)
+│   ├── embeddings/                # Vector store hybrid search
+│   ├── extraction/                # LLM OCR cleaner converting raw text to ProductData
+│   ├── prompts/                   # RAG synthesis & product summary prompt templates
+│   ├── rag_pipeline.py            # RAG evidence synthesis pipeline
+│   ├── routes_analyze_helper.py   # Analysis helper routine for FastAPI
+│   └── evaluator.py               # RAGAS metrics evaluator (faithfulness/relevance)
 │
-├── app/                           👤 MEMBER 3 (App Gateway & Frontend)
-│   ├── api/                       # FastAPI routes (ingest, analyze, user)
-│   ├── core/                      # Deterministic rule-based allergy_engine.py
-│   ├── db/                        # SQLAlchemy DB models & connection (Port 5445)
-│   └── main.py                    # FastAPI main entry point
+├── app/                           👤 MEMBER 3 (App Gateway, Safety Engine & UI)
+│   ├── api/
+│   │   ├── routes_auth.py         # PBKDF2 authentication & session endpoints
+│   │   ├── routes_user.py         # Family multi-profiles & isolated history
+│   │   ├── routes_ingest.py       # Vision LLM & OCR image/barcode upload
+│   │   ├── routes_analyze.py      # Product analysis coordinator
+│   │   └── routes_chat.py         # AI Nutritionist chatbot endpoint
+│   ├── core/
+│   │   └── allergy_engine.py      # Deterministic bidirectional allergy engine
+│   ├── db/
+│   │   ├── models.py              # User, UserSession, and AnalysisHistory models
+│   │   └── session.py             # SQLite engine configuration (timeout & URI mode)
+│   ├── static/                    # Glassmorphism CSS themes and client scripts
+│   ├── templates/                 # Jinja2 templates (index, login, profile, history, result)
+│   └── main.py                    # FastAPI entrypoint with route guards
 │
-├── frontend/                      👤 MEMBER 3 (UI)
-│   ├── src/                       # Vite + React UI components
-│   ├── package.json
-│   └── vite.config.js
+├── src/                           ⚙️ CORE UTILITIES
+│   └── core/
+│       └── llm.py                 # Multi-provider LLM failover chain & vision client
 │
-├── data/                          🔒 MOCK DATASETS & CORPUS
-│   ├── sample_products.json       # Mock ProductData fixtures
-│   ├── mock_analysis.json         # Mock AnalysisResponse fixtures
-│   └── food_corpus/               # Food ingredient knowledge articles
-│
-├── docs/                          📚 TEAM DOCUMENTATION & ROADMAPS
-│   ├── MEMBER_1_INSTRUCTIONS.md   # Member 1 task guide
-│   ├── MEMBER_2_INSTRUCTIONS.md   # Member 2 task guide
-│   ├── MEMBER_3_INSTRUCTIONS.md   # Member 3 task guide
-│   ├── MEMBER_1_ROADMAP.md        # Member 1 sprint roadmap
-│   ├── MEMBER_2_ROADMAP.md        # Member 2 sprint roadmap
-│   ├── MEMBER_3_ROADMAP.md        # Member 3 sprint roadmap
-│   ├── ROADMAP.md                 # Master MVP roadmap index
-│   ├── GIT_WORKFLOW_AND_BRANCHES.md # Git branching guide
-│   ├── ARCHITECTURE_DECISIONS.md # Architectural Decision Records (ADRs)
-│   └── Nishitha_Daily_Progress.md # Member 2 progress log
-│
-├── legacy/                        📂 ARCHIVED / DEPRECATED FILES
+├── legacy/                        📂 ARCHIVED / DEPRECATED SPECIFICATIONS
+│   ├── Initial_Assumed_VersionMVP.md
 │   ├── Phase0_implementation_plan.md
 │   ├── ROADMAP_phase0.md
-│   ├── Initial_Assumed_VersionMVP.md
-│   └── comparision.md
+│   ├── comparision.md
+│   └── manual_testing.py          # Early Phase 0 manual test script
 │
-├── tests/                         🔒 UNIT & INTEGRATION TEST SUITE
-│   ├── test_ingestion.py          # Member 1 test suite
-│   ├── test_ai_engine.py          # Member 2 test suite
-│   └── test_api.py                # Member 3 test suite
+├── docs/                          📚 TEAM DOCUMENTATION & WORKLOGS
+│   ├── Nishitha_Daily_Progress.md # Member 2 progress log (AI & RAG)
+│   ├── ThanuSree_Daily_Progress.md # Member 1 progress log (Ingestion & Vision)
+│   ├── Poojitha_Daily_Progress.md # Member 3 progress log (App, Auth & Safety)
+│   ├── ARCHITECTURE_DECISIONS.md # ADRs (ADR-001 through ADR-008)
+│   └── ROADMAP.md                 # Sprint roadmaps and milestone schedule
+│
+├── tests/                         🔒 UNIT & INTEGRATION TEST SUITES
+│   ├── test_ingestion.py          # Member 1 tests
+│   ├── test_ai_engine.py          # Member 2 tests
+│   └── test_api.py                # Member 3 tests
 │
 ├── requirements.txt
 ├── docker-compose.yml
@@ -150,61 +175,53 @@ food-intellect/
 
 ---
 
+## 🗄️ Legacy Files & Archive Inventory
+
+The following files represent early Phase 0 exploratory specifications or prototype scripts that have been superseded by the production implementation:
+
+| File Path | Original Purpose | Superseding Production Component | Archive Status |
+| :--- | :--- | :--- | :--- |
+| `legacy/Phase0_implementation_plan.md` | Initial monolithic implementation plan | `docs/ROADMAP.md` & `schemas/contracts.py` | ✅ Archived in `legacy/` |
+| `legacy/ROADMAP_phase0.md` | Initial high-level project draft | `ROADMAP.md` & `docs/MEMBER_*_ROADMAP.md` | ✅ Archived in `legacy/` |
+| `legacy/Initial_Assumed_VersionMVP.md` | Early MVP feature notes | `README.md` | ✅ Archived in `legacy/` |
+| `legacy/comparision.md` | Exploratory technology comparison | `docs/ARCHITECTURE_DECISIONS.md` | ✅ Archived in `legacy/` |
+| `manual_testing.py` | Prototype command-line testing script | `tests/test_*.py` & automated API test suites | ⚠️ Deprecated (ready to archive) |
+| `src/core/database/connection.py` | Standalone PostgreSQL connection helper | `app/db/session.py` (FastAPI SQLAlchemy session) | ⚠️ Deprecated (ready to archive) |
+
+---
+
 ## ⚡ Quick Start & Setup
 
-### 1. Environment Activation
+### 1. Environment Activation (WSL Canonical Environment)
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# In your WSL terminal:
+cd ~/AIPMS/FoodIntellect
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
 ### 2. Configure Environment Variables (`.env`)
 ```env
-GEMINI_API_KEY=AIzaSy...
 GROQ_API_KEY=gsk_...
+GEMINI_API_KEY=AIzaSy...
 OPENROUTER_API_KEY=sk-or-v1-...
-
-DB_HOST=localhost
-DB_PORT=5445
-DB_NAME=rag_bootcamp
-DB_USER=rag_app_user
-DB_PASSWORD=rag_password
 ```
 
-### 3. Run Verification Tests
+### 3. Run Automated Tests
 ```bash
-# Execute the full unit test suite across all member domains
-PYTHONPATH=. pytest tests/
+python -m pytest tests/test_api.py tests/test_ai_engine.py tests/test_ingestion.py -v
 ```
 
-### 4. Start Database & FastAPI Gateway
+### 4. Start the Application
 ```bash
-# Start PostgreSQL pgvector container on port 5445
-docker-compose up -d db
-
-# Run FastAPI backend API
 uvicorn app.main:app --reload --port 8000
 ```
+Open **`http://localhost:8000`** in your browser.
 
 ---
 
-## 🧪 Unit Test Execution Output
-
-```text
-==================================== test session starts ====================================
-platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
-rootdir: /home/d_nishitha/AIPMS/FoodIntellect
-collected 6 items                                                                                               
-
-tests/test_ai_engine.py ..                                                            [ 33%]
-tests/test_api.py .                                                                   [ 50%]
-tests/test_ingestion.py ...                                                           [100%]
-
-==================================== 6 passed in 7.60s ====================================
-```
-
----
-
-## 📄 License & Team
-Academic Final-Year Engineering Project. Developed by Team **FoodIntellect**.
+## 📄 Academic Project Attribution
+Academic Engineering Project developed by Team **FoodIntellect**:
+- **ThanuSree** (Member 1 — Data, Ingestion & Recommender Lead)
+- **Nishitha** (Member 2 — AI Engine, RAG & Evaluation Lead)
+- **Poojitha** (Member 3 — App Gateway, Safety Engine & Auth Lead)

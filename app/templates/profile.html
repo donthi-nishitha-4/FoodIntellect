@@ -5,113 +5,444 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1220">
-    <title>User Profile | FoodIntellect</title>
+    <title>Family Profiles | FoodIntellect</title>
     <link rel="stylesheet" href="/static/css/theme.css">
+    <style>
+        .profiles-carousel {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 16px 4px;
+            scrollbar-width: thin;
+        }
+
+        .profile-card-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            min-width: 90px;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        .profile-card-item:hover .avatar-circle {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 24px rgba(66, 231, 228, 0.35);
+        }
+
+        .avatar-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #1b3552, #102138);
+            border: 2px solid var(--border, #293b54);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .profile-card-item.active-profile .avatar-circle {
+            border: 3px solid var(--teal, #42e7e4);
+            box-shadow: 0 0 20px rgba(66, 231, 228, 0.55);
+            transform: scale(1.06);
+        }
+
+        .profile-card-item.active-profile .avatar-circle::after {
+            content: "✓";
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: var(--teal, #42e7e4);
+            color: #0b1220;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .profile-name {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text, #f3f7fc);
+            max-width: 100px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-card-item.active-profile .profile-name {
+            color: var(--teal, #42e7e4);
+        }
+
+        .profile-badge {
+            font-size: 0.72rem;
+            color: var(--muted, #9aacc3);
+            margin-top: 2px;
+        }
+
+        .avatar-add {
+            background: rgba(66, 231, 228, 0.08);
+            border: 2px dashed var(--teal, #42e7e4);
+            color: var(--teal, #42e7e4);
+            font-size: 2rem;
+        }
+
+        .avatar-add:hover {
+            background: rgba(66, 231, 228, 0.18);
+        }
+
+        .avatar-color-0 {
+            background: linear-gradient(135deg, #028090, #00a896);
+        }
+
+        .avatar-color-1 {
+            background: linear-gradient(135deg, #f77f00, #d62828);
+        }
+
+        .avatar-color-2 {
+            background: linear-gradient(135deg, #7209b7, #3a0ca3);
+        }
+
+        .avatar-color-3 {
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+        }
+
+        .avatar-color-4 {
+            background: linear-gradient(135deg, #e63946, #b5179e);
+        }
+
+        .active-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(66, 231, 228, 0.07);
+            border: 1px solid rgba(66, 231, 228, 0.25);
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+    </style>
 </head>
 
 <body>
     <main class="app-shell page-shell">
-        <header class="page-header">
-            <a class="back-link" href="/">← Home</a>
-            <span class="eyebrow">YOUR PREFERENCES</span>
-            <h1>User profile</h1>
-            <p>Personalize food insights around your dietary needs.</p>
+        <header class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <a class="back-link" href="/">← Home</a>
+                <span class="eyebrow">HOUSEHOLD &amp; FAMILY</span>
+                <h1>Who's using FoodIntellect?</h1>
+                <p>Switch between profiles or add children &amp; family members to personalize allergen safety.</p>
+            </div>
+            <div id="profileAuthActions" style="margin-top: 10px;">
+                <a href="/login" id="profileLoginBtn" class="btn button-secondary" style="font-size: 0.85rem; padding: 8px 16px;">Sign In / Register</a>
+                <button type="button" id="profileLogoutBtn" style="display: none; font-size: 0.85rem; padding: 8px 16px; border-radius: 20px; background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3);">Log Out</button>
+            </div>
         </header>
 
-        <section class="panel form-panel">
+        <!-- Hotstar / Netflix style Profile Carousel -->
+        <section class="panel" style="margin-bottom: 22px;">
             <div class="panel-title">
-                <span class="card-icon icon-teal" aria-hidden="true">◎</span>
+                <span class="card-icon icon-teal" aria-hidden="true">👥</span>
                 <div>
-                    <h2>Personal information</h2>
-                    <p>These details help tailor your experience.</p>
+                    <h2>Family Members</h2>
+                    <p>Click any profile to make it the active scanning profile.</p>
                 </div>
             </div>
+            <div id="profilesCarousel" class="profiles-carousel">
+                <div class="loading-state"><span class="loading-dot"></span> Loading family profiles…</div>
+            </div>
+        </section>
+
+        <!-- Profile Details / Edit / Create Form -->
+        <section class="panel form-panel">
+            <div class="active-banner" id="activeProfileBanner">
+                <div>
+                    <span
+                        style="font-size: 0.82rem; color: var(--teal, #42e7e4); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Currently
+                        Active</span>
+                    <h3 id="activeBannerName" style="margin: 2px 0; font-size: 1.15rem; color: #fff;">Astra</h3>
+                    <p id="activeBannerDetails" style="margin: 0; font-size: 0.85rem; color: var(--muted, #9aacc3);">
+                        Diet: None • Allergies: None</p>
+                </div>
+                <a href="/history" class="btn button-secondary" style="font-size: 0.85rem; padding: 8px 14px;">View
+                    Member History →</a>
+            </div>
+
+            <div class="panel-title">
+                <span class="card-icon icon-amber" aria-hidden="true">✎</span>
+                <div>
+                    <h2 id="formHeading">Edit Profile Details</h2>
+                    <p id="formSubheading">Update this family member's allergies and health preferences.</p>
+                </div>
+            </div>
+
             <form id="profileForm" class="profile-form">
+                <input type="hidden" id="profileId" value="">
+
                 <div class="field-group">
-                    <label for="name">Full name</label>
-                    <input type="text" id="name" placeholder="Name" required>
+                    <label for="name">Member Name</label>
+                    <input type="text" id="name" placeholder="e.g. Astra, Leo (Child), Dad" required>
                 </div>
                 <div class="field-group">
-                    <label for="email">Email address</label>
-                    <input type="email" id="email" placeholder="Email" required>
+                    <label for="email">Account Email <span class="optional-label">Shared for family</span></label>
+                    <input type="email" id="email" placeholder="family@example.com">
                 </div>
                 <div class="field-group">
                     <label for="age">Age <span class="optional-label">Optional</span></label>
-                    <input type="number" id="age" placeholder="Age">
+                    <input type="number" id="age" placeholder="e.g. 8 (Child) or 34">
                 </div>
                 <div class="field-group">
-                    <label for="diet">Dietary preference</label>
-                    <input type="text" id="diet" placeholder="e.g. Vegetarian, vegan, gluten-free">
+                    <label for="diet">Dietary Preference</label>
+                    <input type="text" id="diet" placeholder="e.g. Vegetarian, Vegan, Low Sugar, Halal">
                 </div>
                 <div class="field-group field-full">
-                    <label for="allergies">Known allergies</label>
-                    <input type="text" id="allergies" placeholder="e.g. Peanuts, milk, soy">
-                    <small class="field-help">List any known food allergies, separated by commas.</small>
+                    <label for="allergies">Known Food Allergies</label>
+                    <input type="text" id="allergies" placeholder="e.g. Peanuts, Gluten, Dairy, Shellfish">
+                    <small class="field-help">FoodIntellect will automatically alert and warn whenever this member scans
+                        offending foods.</small>
                 </div>
-                <div class="form-actions field-full">
-                    <button type="submit">Save profile <span aria-hidden="true">→</span></button>
-                    <p id="message" class="form-message" aria-live="polite"></p>
+
+                <div class="form-actions field-full"
+                    style="display: flex; gap: 12px; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <button type="submit" id="saveBtn">Save Profile <span aria-hidden="true">→</span></button>
+                        <button type="button" id="newMemberBtn" class="button-secondary"
+                            style="background: neon color(srgb red green blue); border: 1px solid var(--border);">+ New
+                            Member</button>
+                    </div>
+                    <button type="button" id="deleteBtn"
+                        style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.3); border-radius: 10px; padding: 10px 14px; display: none;">Delete
+                        Member</button>
                 </div>
+                <p id="message" class="form-message" aria-live="polite" style="margin-top: 10px;"></p>
             </form>
         </section>
-        <footer class="app-footer">FoodIntellect <span>•</span> Your preferences, your choices</footer>
+
+        <footer class="app-footer">FoodIntellect <span>•</span> Family health &amp; allergy protection</footer>
     </main>
 
     <script>
-        document
-            .getElementById("profileForm")
-            .addEventListener("submit", async function (e) {
-                e.preventDefault();
+        let allProfiles = [];
+        let activeUserId = localStorage.getItem("food_intellect_user_id");
 
-                const name =
-                    document.getElementById("name").value;
+        const colorClasses = [
+            "avatar-color-0",
+            "avatar-color-1",
+            "avatar-color-2",
+            "avatar-color-3",
+            "avatar-color-4"
+        ];
 
-                const email =
-                    document.getElementById("email").value;
+        async function fetchProfiles() {
+            try {
+                const res = await fetch("/api/user/profiles");
+                const data = await res.json();
+                if (data.success && data.profiles && data.profiles.length > 0) {
+                    allProfiles = data.profiles;
 
-                const age =
-                    document.getElementById("age").value;
+                    // Default to first or stored user
+                    if (!activeUserId || !allProfiles.some(p => p.id == activeUserId)) {
+                        activeUserId = allProfiles[0].id;
+                        localStorage.setItem("food_intellect_user_id", activeUserId);
+                    }
 
-                const diet =
-                    document.getElementById("diet").value;
+                    renderProfilesCarousel();
+                    selectProfile(activeUserId);
+                } else {
+                    document.getElementById("profilesCarousel").innerHTML = "<p>No family profiles found. Create one below!</p>";
+                }
+            } catch (e) {
+                console.error("Failed to load family profiles:", e);
+                document.getElementById("profilesCarousel").innerHTML = "<p>Error loading profiles.</p>";
+            }
+        }
 
-                const allergies =
-                    document.getElementById("allergies").value;
+        function renderProfilesCarousel() {
+            const carousel = document.getElementById("profilesCarousel");
+            let html = "";
 
-                const params = new URLSearchParams({
+            allProfiles.forEach((profile, index) => {
+                const isActive = profile.id == activeUserId;
+                const initial = profile.name ? profile.name.trim().charAt(0).toUpperCase() : "?";
+                const colorClass = colorClasses[index % colorClasses.length];
 
-                    name: name,
-                    email: email,
-                    age: age,
-                    dietary_preference: diet,
-                    allergies: allergies
+                html += `
+                    <div class="profile-card-item ${isActive ? 'active-profile' : ''}" onclick="selectProfile(${profile.id})">
+                        <div class="avatar-circle ${colorClass}">
+                            ${initial}
+                        </div>
+                        <span class="profile-name">${profile.name}</span>
+                        <span class="profile-badge">${profile.scan_count || 0} scans</span>
+                    </div>
+                `;
+            });
 
+            // Add Profile Button
+            html += `
+                <div class="profile-card-item" onclick="prepareNewProfile()">
+                    <div class="avatar-circle avatar-add">
+                        +
+                    </div>
+                    <span class="profile-name">Add Member</span>
+                    <span class="profile-badge">New child/spouse</span>
+                </div>
+            `;
+
+            carousel.innerHTML = html;
+        }
+
+        function selectProfile(id) {
+            activeUserId = id;
+            localStorage.setItem("food_intellect_user_id", id);
+            renderProfilesCarousel();
+
+            const profile = allProfiles.find(p => p.id == id);
+            if (!profile) return;
+
+            // Update Active Banner
+            document.getElementById("activeBannerName").innerText = profile.name;
+            document.getElementById("activeBannerDetails").innerText =
+                `Age: ${profile.age || 'N/A'} • Diet: ${profile.dietary_preference || 'Standard'} • Allergies: ${profile.allergies || 'None'}`;
+
+            // Populate Edit Form
+            document.getElementById("formHeading").innerText = `Edit: ${profile.name}`;
+            document.getElementById("formSubheading").innerText = `Update preferences & allergies for ${profile.name}`;
+            document.getElementById("profileId").value = profile.id;
+            document.getElementById("name").value = profile.name || "";
+            document.getElementById("email").value = profile.email || "";
+            document.getElementById("age").value = profile.age || "";
+            document.getElementById("diet").value = profile.dietary_preference || "";
+            document.getElementById("allergies").value = profile.allergies || "";
+
+            document.getElementById("saveBtn").innerHTML = `Update ${profile.name} <span aria-hidden="true">→</span>`;
+            document.getElementById("deleteBtn").style.display = allProfiles.length > 1 ? "block" : "none";
+            document.getElementById("message").innerText = "";
+        }
+
+        function prepareNewProfile() {
+            document.getElementById("formHeading").innerText = "Add New Family Member";
+            document.getElementById("formSubheading").innerText = "Create an isolated profile for your child, spouse, or relative.";
+            document.getElementById("profileId").value = "";
+            document.getElementById("name").value = "";
+            document.getElementById("age").value = "";
+            document.getElementById("diet").value = "";
+            document.getElementById("allergies").value = "";
+
+            // Suggest family email from existing profile
+            const existingEmail = allProfiles.length > 0 ? (allProfiles[0].email || "") : "";
+            document.getElementById("email").value = existingEmail;
+
+            document.getElementById("saveBtn").innerHTML = `Create Family Member <span aria-hidden="true">→</span>`;
+            document.getElementById("deleteBtn").style.display = "none";
+            document.getElementById("name").focus();
+            document.getElementById("message").innerText = "";
+        }
+
+        document.getElementById("newMemberBtn").addEventListener("click", prepareNewProfile);
+
+        document.getElementById("deleteBtn").addEventListener("click", async function () {
+            const id = document.getElementById("profileId").value;
+            const name = document.getElementById("name").value;
+            if (!id || !confirm(`Delete family profile for "${name}"? Past scans will remain in the database.`)) return;
+
+            try {
+                const res = await fetch(`/api/user/profile/${id}`, { method: "DELETE" });
+                const data = await res.json();
+                if (data.success) {
+                    activeUserId = null;
+                    await fetchProfiles();
+                }
+            } catch (err) {
+                alert("Could not delete profile: " + err.message);
+            }
+        });
+
+        document.getElementById("profileForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const idVal = document.getElementById("profileId").value;
+            const payload = {
+                id: idVal ? parseInt(idVal) : null,
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value || null,
+                age: parseInt(document.getElementById("age").value) || null,
+                dietary_preference: document.getElementById("diet").value || null,
+                allergies: document.getElementById("allergies").value || null,
+            };
+
+            try {
+                const response = await fetch("/api/user/profile", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
                 });
 
-                const response =
-                    await fetch(
-                        "/api/user/profile",
-                        {
-                            method: "POST",
+                const data = await response.json();
+                if (data.success && data.user) {
+                    activeUserId = data.user.id;
+                    localStorage.setItem("food_intellect_user_id", activeUserId);
+                    document.getElementById("message").innerText = `✓ ${data.message}`;
+                    document.getElementById("message").style.color = "#42e7e4";
+                    await fetchProfiles();
+                } else {
+                    document.getElementById("message").innerText = data.detail || "Error saving profile";
+                    document.getElementById("message").style.color = "#ff6b6b";
+                }
+            } catch (err) {
+                document.getElementById("message").innerText = "Network error saving profile";
+                document.getElementById("message").style.color = "#ff6b6b";
+            }
+        });
 
-                            headers: {
-                                "Content-Type":
-                                    "application/x-www-form-urlencoded"
-                            },
+        async function handleProfileLogout() {
+            try {
+                await fetch("/api/auth/logout", { method: "POST" });
+            } catch (e) {}
+            localStorage.removeItem("food_intellect_auth_token");
+            localStorage.removeItem("food_intellect_user_id");
+            localStorage.removeItem("food_intellect_user_name");
+            sessionStorage.clear();
+            window.location.href = "/login";
+        }
 
-                            body: params
-                        }
-                    );
+        async function checkAuth() {
+            try {
+                const res = await fetch("/api/auth/me");
+                const data = await res.json();
+                const loginBtn = document.getElementById("profileLoginBtn");
+                const logoutBtn = document.getElementById("profileLogoutBtn");
+                if (data.authenticated && data.user) {
+                    if (loginBtn) loginBtn.style.display = "none";
+                    if (logoutBtn) {
+                        logoutBtn.style.display = "inline-block";
+                        logoutBtn.innerText = `Log Out (${data.user.name})`;
+                        logoutBtn.onclick = handleProfileLogout;
+                    }
+                } else {
+                    localStorage.removeItem("food_intellect_auth_token");
+                    localStorage.removeItem("food_intellect_user_id");
+                    localStorage.removeItem("food_intellect_user_name");
+                    sessionStorage.clear();
+                    window.location.href = "/login";
+                }
+            } catch (e) {
+                console.error("Auth check error:", e);
+            }
+        }
+        checkAuth();
 
-                const data =
-                    await response.json();
-
-                document.getElementById("message")
-                    .innerText =
-                    data.message ||
-                    "Profile saved";
-
-            });
+        fetchProfiles();
     </script>
 </body>
 

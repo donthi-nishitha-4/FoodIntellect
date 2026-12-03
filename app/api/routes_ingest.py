@@ -92,29 +92,33 @@ def _product_to_dict(product_data):
 def barcode_lookup(barcode: str = Form(...)):
     """
     Fetch product by barcode from Open Food Facts (real API call).
-    Falls back to a mock product if the barcode is not found.
+    Rejects invalid or unknown barcodes instead of returning a mock Unknown Product.
     """
-    product_data = _off_client.fetch_by_barcode(barcode)
-
-    if product_data is not None:
-        product = _product_to_dict(product_data)
-        product["barcode"] = barcode
-        product["source"] = "openfoodfacts"
-    else:
-        # Barcode not in Open Food Facts — return informative fallback
-        product = {
-            "product_name": f"Unknown Product ({barcode})",
-            "barcode": barcode,
-            "ingredients": [],
-            "allergens": [],
-            "nutrition": {},
-            "source": "not_found",
+    clean_barcode = barcode.strip()
+    if not clean_barcode.isdigit() or not (6 <= len(clean_barcode) <= 14):
+        return {
+            "success": False,
+            "message": "Please enter a valid numeric food barcode (6 to 14 digits, e.g. 3017620422003).",
+            "pipeline_used": "invalid_barcode",
         }
+
+    product_data = _off_client.fetch_by_barcode(clean_barcode)
+
+    if product_data is None:
+        return {
+            "success": False,
+            "message": f"No food product found for barcode '{clean_barcode}'. Please verify the number or upload a food label image instead.",
+            "pipeline_used": "not_found",
+        }
+
+    product = _product_to_dict(product_data)
+    product["barcode"] = clean_barcode
+    product["source"] = "openfoodfacts"
 
     return {
         "success": True,
         "product": product,
-        "pipeline_used": "openfoodfacts_api" if product_data else "not_found",
+        "pipeline_used": "openfoodfacts_api",
     }
 
 
@@ -132,10 +136,14 @@ async def upload_image(
     pipeline_used = "vision_llm"
     fallback_used = False
 
-    # 1. Primary: Direct Multimodal Vision Extraction
-    vision_prompt = """Extract product information from this food label.
-Return ONLY a valid JSON object with this schema:
+    # 1. Primary: Direct Multimodal Vision Extraction with Food-Label Guard
+    vision_prompt = """First determine whether this image actually shows a food product, food packaging, ingredients list, or nutrition facts label.
+If this image is NOT a food product or food label (e.g., a person, scenery, document, random object, or blank image), return ONLY:
+{"is_food_label": false}
+
+If it IS a food product or food label, return ONLY a valid JSON object with this schema:
 {
+  "is_food_label": true,
   "product_name": "string",
   "brand": "string",
   "ingredients": ["list of ingredients"],
@@ -155,27 +163,45 @@ Return ONLY a valid JSON object with this schema:
         vision_resp = query_vision_llm(image_bytes, vision_prompt)
         if vision_resp and "[ERROR]" not in vision_resp:
             parsed = _safe_parse_json(vision_resp)
+            if parsed and parsed.get("is_food_label") is False:
+                return {
+                    "success": False,
+                    "filename": image.filename,
+                    "message": "No food label detected in this image. Please upload a proper food label image to analyze.",
+                    "pipeline_used": "vision_rejected_non_food",
+                }
             if parsed and parsed.get("ingredients"):
                 product_data = _build_product_data(parsed)
     except Exception as e:
         print(f"[WARN] Vision path error: {e}", flush=True)
 
-    # 2. Secondary fallback: OCR pipeline
+    # 2. Secondary fallback: OCR pipeline (only if Vision LLM was unavailable or missed text)
     if product_data is None:
         try:
             pipeline = IngestionPipeline(cleaner=LLMOCRCleaner())
-            product_data = pipeline.process_image(image_bytes)
-            pipeline_used = "ocr_pipeline"
+            ocr_product = pipeline.process_image(image_bytes)
+            has_ingredients = bool(ocr_product and getattr(ocr_product, "ingredients", None))
+            n = getattr(ocr_product, "nutrition", None)
+            has_nutrition = bool(
+                n and any(getattr(n, f, None) is not None for f in ("energy_kcal", "sugars_g", "fat_g", "sodium_mg", "protein_g"))
+            )
+            if has_ingredients or has_nutrition:
+                product_data = ocr_product
+                pipeline_used = "ocr_pipeline"
         except Exception:
             product_data = None
 
-    # 3. Last-resort fallback: filename inference
+    # 3. Reject non-food / unreadable images instead of fabricating mock data
     if product_data is None:
-        product = _product_from_name(image.filename)
-        fallback_used = True
-        pipeline_used = "mock_fallback"
-    else:
-        product = _product_to_dict(product_data)
+        return {
+            "success": False,
+            "filename": image.filename,
+            "message": "Could not detect a food label or ingredients list. Please upload a proper food label image to analyze.",
+            "pipeline_used": "rejected_non_food",
+            "fallback_used": False,
+        }
+
+    product = _product_to_dict(product_data)
 
     return {
         "success": True,

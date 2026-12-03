@@ -196,6 +196,24 @@ class AllergyEngine:
         Evaluate if product ingredients conflict with user's profile allergies.
         Uses bidirectional taxonomy expansion and regex-boundary matching.
         """
+        # Check for unknown / unverified ingredients or insufficient data
+        has_ingredients = bool(
+            product.ingredients or 
+            product.structured_ingredients or 
+            product.allergens
+        )
+        is_unknown = "unknown product" in (product.product_name or "").lower() or not has_ingredients
+
+        if not has_ingredients or is_unknown:
+            return AllergyResult(
+                user_id=user.user_id,
+                product_id=product.product_id,
+                is_safe=False,
+                matched_allergens=[],
+                warning_level="WARNING",
+                explanation="⚠️ INSUFFICIENT DATA: Product ingredients and allergens could not be verified from packaging or barcode databases. Exercise caution and inspect physical packaging before consuming."
+            )
+
         if not user.allergies:
             return AllergyResult(
                 user_id=user.user_id,

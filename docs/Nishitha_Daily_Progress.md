@@ -8,6 +8,30 @@
 
 ---
 
+## 📅 Date: 2026-12-03
+
+### 🎨 MVP Demo Polish, Strict Input Validation & Architecture Documentation
+*(Handled by Nishitha — AI Engine, Integration & Demo Readiness)*
+
+#### ⏱ Work Log
+- **UI/UX Culinary-Health Redesign & Brand Consistency**:
+  - Transitioned `app/static/css/theme.css` and all 5 templates (`index.html`, `login.html`, `profile.html`, `history.html`, `result.html`) from dark neon glassmorphism to a minimalist culinary-health palette (`#f7f5f0` oat-milk + `#1b6b4f` botanical sage green + `FoodIntellect_Backdrop.png`).
+  - Unified the custom FoodIntellect SVG `.brand-mark` logo across all 5 pages and tightened `login.html` to fit without scrolling.
+  - Replaced the native `<select>` profile switcher on Home with a custom FoodIntellect-themed dropdown menu (`#profileDropdown`), and masked internal `@family.local` DB email slugs in `app/api/routes_user.py` and `app/templates/profile.html`.
+- **Dynamic Dashboard & Result Visualization**:
+  - Added a 4-stage AI workflow strip (`OCR / Barcode → Ingredient KB → Allergy Engine → RAG & Swaps`) and live member scan status card (`Latest Scan`, `Member Scans`, `Allergy Guard`, `Open last report →`) on `index.html`.
+  - Upgraded `result.html` with a **Product Overview Hero Card** (Health Score `XX/100`, score band, pipeline attribution, confidence %) and a **4-Tile Technical Summary Strip** (`Ingredients`, `Allergen Match`, `Additives & Fats`, `Alternatives`), removing duplicate Health Summary sections.
+  - Added loading states and inline error feedback in `app/static/js/app.js`, plus authenticated user fallback in `app/api/routes_analyze.py`.
+- **Strict Input Honesty (No Mock Fabrication)**:
+  - Added `is_food_label` verification to the Vision LLM prompt and removed `_product_from_name` mock fallback in `app/api/routes_ingest.py` (`/api/ingest/image`) so non-food images are rejected with `"Please upload a proper food label image to analyze."`
+  - Added numeric length validation (6–14 digits) and not-found rejection in `/api/ingest/barcode` so invalid/unknown barcodes return clear inline errors instead of `"Unknown Product (...)"` mock reports.
+- **Test Fixes, Sample Dataset & Diagnostics**:
+  - Fixed `TypeError` in `app/api/routes_analyze.py` (`request: Request = None`) for `tests/test_api.py` and added `NutritionFacts` to `test_rag_pipeline_synthesis` in `tests/test_ai_engine.py`.
+  - Created `data/sample_test_dataset.json` and `scripts/check_llm_providers.py` to verify live LLM credits (`groq`, `gemini`, `openrouter`).
+  - Documented full architecture, decisions, Mermaid flow diagram, and Windows/WSL2/Ubuntu run instructions in `docs/SYSTEM_ARCHITECTURE_AND_FLOW.md`, `docs/ARCHITECTURE_DECISIONS.md`, and `README.md`.
+
+---
+
 ## 📅 Date: 2026-11-11
 
 ### 🚀 Full-Stack Cross-Subsystem Integration & System-Wide Production Sprint

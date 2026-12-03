@@ -121,3 +121,23 @@ Upgrade `AllergyEngine` (`app/core/allergy_engine.py`) to:
 
 ### Rationale
 Guarantees 100% precision and zero false-negatives for critical allergen conflicts without hallucination.
+
+---
+
+## ADR-009: Minimalist Culinary-Health UI & Unified Brand Identity (2026-12-03)
+
+### Decision
+Replace the dark neon glassmorphism theme with a light, minimalist culinary-health design system (`#f7f5f0` oat-milk canvas, `#1b6b4f` botanical sage green, `#b86214` saffron accents, and `FoodIntellect_Backdrop.png`), unified custom SVG brand headers across all pages, custom themed dropdowns, and a dynamic Result Overview with Health Score & 4-tile AI Pipeline Summary.
+
+### Rationale
+Improves projector/demo readability, strengthens FoodIntellect brand recognition, and makes the underlying OCR, Knowledge Base, Allergy Engine, and RAG capabilities immediately visible to faculty and examiners.
+
+---
+
+## ADR-010: Strict Input Validation & Rejection Over Mock Fabrication (2026-12-03)
+
+### Decision
+Remove filename-based mock food generation (`_product_from_name`) from `/api/ingest/image` and `"Unknown Product (...)"` fallback from `/api/ingest/barcode`. Enforce an `is_food_label` Vision LLM check, OCR content verification, and 6–14 digit barcode format validation, returning `success: false` with actionable inline feedback in the UI.
+
+### Rationale
+Prevents misleading or fabricated nutrition/allergen reports when non-food images or invalid barcodes are submitted during live testing and evaluation.

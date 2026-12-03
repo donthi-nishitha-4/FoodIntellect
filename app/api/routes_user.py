@@ -37,10 +37,11 @@ def get_all_profiles(request: Request, db: Session = Depends(get_db)):
     profiles_list = []
     for u in users:
         count = db.query(AnalysisHistory).filter(AnalysisHistory.user_id == u.id).count()
+        display_email = "" if (u.email and u.email.endswith("@family.local")) else u.email
         profiles_list.append({
             "id": u.id,
             "name": u.name,
-            "email": u.email,
+            "email": display_email,
             "age": u.age,
             "dietary_preference": u.dietary_preference,
             "allergies": u.allergies,
@@ -68,7 +69,7 @@ def get_profile(user_id: Optional[int] = Query(None), email: Optional[str] = Que
         "profile": {
             "id": user.id,
             "name": user.name,
-            "email": user.email,
+            "email": "" if (user.email and user.email.endswith("@family.local")) else user.email,
             "age": user.age,
             "dietary_preference": user.dietary_preference,
             "allergies": user.allergies,
@@ -122,7 +123,7 @@ def save_profile(profile: UserProfile, request: Request, db: Session = Depends(g
             "user": {
                 "id": user.id,
                 "name": user.name,
-                "email": user.email,
+                "email": "" if (user.email and user.email.endswith("@family.local")) else user.email,
                 "age": user.age,
                 "dietary_preference": user.dietary_preference,
                 "allergies": user.allergies,

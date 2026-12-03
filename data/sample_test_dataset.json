@@ -1,0 +1,106 @@
+{
+  "description": "Small sample dataset for testing FoodIntellect barcode lookup, allergen detection, RAG analysis, and Ask AI.",
+  "sample_barcodes": [
+    {
+      "barcode": "3017620422003",
+      "name": "Nutella (Ferrero)",
+      "expected_allergens": ["milk", "tree_nuts"],
+      "notes": "Great for testing Hazelnut/Tree Nuts & Milk allergen conflict + high sugar warning."
+    },
+    {
+      "barcode": "7622210449283",
+      "name": "Oreo Original",
+      "expected_allergens": ["gluten", "soy"],
+      "notes": "Great for testing Wheat/Gluten & Soy detection."
+    },
+    {
+      "barcode": "5449000000996",
+      "name": "Coca-Cola Original Taste",
+      "expected_allergens": [],
+      "notes": "Safe for nut/dairy allergies; tests high sugar nutrition alert."
+    },
+    {
+      "barcode": "0013000006408",
+      "name": "Heinz Tomato Ketchup",
+      "expected_allergens": [],
+      "notes": "Tests moderate sodium/sugar and clean ingredient breakdown."
+    }
+  ],
+  "sample_products": [
+    {
+      "product_name": "Good Day Cashew & Almond Cookies",
+      "barcode": "8901063010123",
+      "ingredients": [
+        "Refined Wheat Flour (Maida)",
+        "Sugar",
+        "Edible Vegetable Oil (Palm Oil)",
+        "Butter",
+        "Cashews (3.7%)",
+        "Almonds",
+        "Milk Solids",
+        "Invert Syrup",
+        "Salt"
+      ],
+      "allergens": ["gluten", "milk", "tree_nuts"],
+      "nutrition": {
+        "energy_kcal": 502,
+        "fat_g": 23.0,
+        "saturated_fat_g": 11.2,
+        "sugars_g": 26.5,
+        "sodium_mg": 240,
+        "protein_g": 6.5,
+        "fiber_g": 1.8
+      },
+      "demo_scenario": "Triggers DANGER alert for profiles with Cashews, Tree Nuts, Milk, or Gluten."
+    },
+    {
+      "product_name": "Rolled Oats & Chia Breakfast Bowl",
+      "barcode": "0000000000102",
+      "ingredients": [
+        "Whole Grain Rolled Oats",
+        "Chia Seeds",
+        "Pumpkin Seeds",
+        "Cinnamon"
+      ],
+      "allergens": [],
+      "nutrition": {
+        "energy_kcal": 368,
+        "fat_g": 7.5,
+        "saturated_fat_g": 1.1,
+        "sugars_g": 1.2,
+        "sodium_mg": 12,
+        "protein_g": 13.5,
+        "fiber_g": 10.4
+      },
+      "demo_scenario": "High health score, SAFE for common nut/dairy/soy allergies."
+    },
+    {
+      "product_name": "Roasted Peanut Protein Bar",
+      "barcode": "0000000000103",
+      "ingredients": [
+        "Roasted Peanuts",
+        "Pea Protein Isolate",
+        "Chicory Root Fiber",
+        "Cocoa Butter",
+        "Sea Salt"
+      ],
+      "allergens": ["peanuts"],
+      "nutrition": {
+        "energy_kcal": 410,
+        "fat_g": 18.0,
+        "saturated_fat_g": 4.2,
+        "sugars_g": 3.5,
+        "sodium_mg": 190,
+        "protein_g": 22.0,
+        "fiber_g": 9.0
+      },
+      "demo_scenario": "Triggers DANGER for Peanut allergy; SAFE for Dairy/Gluten allergies."
+    }
+  ],
+  "sample_chat_prompts": [
+    "Is hazelnut or cashew safe for my active profile?",
+    "Why is palm oil flagged in packaged biscuits?",
+    "What are healthier low-sugar breakfast alternatives to chocolate spread?"
+  ]
+}
+

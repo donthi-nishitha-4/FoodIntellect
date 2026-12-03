@@ -4,44 +4,291 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#f7f5f0">
     <title>FoodIntellect | AI Food Intelligence</title>
     <link rel="stylesheet" href="/static/css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
     <style>
-        .profile-switcher-pill {
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-switcher-trigger {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(20, 33, 54, 0.85);
-            border: 1px solid var(--border, #293b54);
-            padding: 5px 14px;
-            border-radius: 20px;
-        }
-
-        .profile-switcher-select {
-            background: transparent;
-            color: var(--teal, #42e7e4);
-            border: none;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 12px 5px 7px;
+            border-radius: 999px;
+            min-height: 36px;
+            font-size: 0.85rem;
             font-weight: 600;
-            cursor: pointer;
-            font-size: 0.9rem;
-            outline: none;
+            transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
         }
 
-        .profile-switcher-select option {
-            background: var(--surface, #101b2d);
+        .profile-switcher-trigger:hover {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--teal);
+            box-shadow: 0 2px 10px rgba(27, 107, 79, 0.1);
+            transform: none;
+        }
+
+        .profile-avatar-mini {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--teal);
             color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-trigger-muted {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .profile-trigger-name {
+            color: var(--teal);
+            font-weight: 700;
+        }
+
+        .profile-trigger-chevron {
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+            transition: transform 0.18s ease;
+        }
+
+        .profile-dropdown.open .profile-trigger-chevron {
+            transform: rotate(180deg);
+        }
+
+        .profile-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 250px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 14px 34px rgba(27, 36, 32, 0.12);
+            padding: 6px;
+            z-index: 100;
+            display: none;
+        }
+
+        .profile-dropdown.open .profile-dropdown-menu {
+            display: block;
+            animation: dropdownFade 0.14s ease;
+        }
+
+        @keyframes dropdownFade {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-menu-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 10px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text);
+            text-align: left;
+            min-height: auto;
+            font-weight: 600;
+            font-size: 0.86rem;
+        }
+
+        .profile-menu-item:hover {
+            background: var(--surface-soft);
+            color: var(--text);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .profile-menu-item.active {
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .profile-menu-sub {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--muted);
+            max-width: 155px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-menu-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 6px 4px;
+        }
+
+        .profile-menu-manage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--teal);
+        }
+
+        .profile-menu-manage:hover {
+            background: var(--teal-soft);
         }
 
         .member-banner {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 20px;
-            margin-bottom: 24px;
-            border-radius: 16px;
-            background: rgba(66, 231, 228, 0.06);
-            border: 1px solid rgba(66, 231, 228, 0.25);
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            border-radius: 14px;
+            background: var(--teal-soft);
+            border: 1px solid rgba(27, 107, 79, 0.2);
+        }
+
+        /* Food Q&A Markdown Formatting */
+        #chat-response {
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: var(--text);
+        }
+
+        #chat-response p {
+            margin: 0 0 10px;
+        }
+
+        #chat-response p:last-child {
+            margin-bottom: 0;
+        }
+
+        #chat-response h1,
+        #chat-response h2,
+        #chat-response h3,
+        #chat-response h4 {
+            color: var(--teal);
+            margin: 14px 0 8px;
+            font-weight: 700;
+        }
+
+        #chat-response h1 { font-size: 1.2rem; }
+        #chat-response h2 { font-size: 1.1rem; }
+        #chat-response h3 { font-size: 1.02rem; }
+        #chat-response h4 { font-size: 0.95rem; }
+
+        #chat-response strong {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        #chat-response em {
+            color: var(--amber);
+        }
+
+        #chat-response code {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.88em;
+            color: var(--teal);
+        }
+
+        #chat-response pre {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        #chat-response pre code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: var(--text);
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 12px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .chat-md-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            background: var(--surface);
+        }
+
+        .chat-md-table th {
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-weight: 700;
+            padding: 9px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .chat-md-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .chat-md-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .chat-md-table tr:hover {
+            background: var(--surface-soft);
+        }
+
+        .chat-md-list {
+            margin: 8px 0 12px;
+            padding-left: 22px;
+            color: var(--text);
+        }
+
+        .chat-md-list li {
+            margin-bottom: 6px;
+        }
+
+        .chat-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 14px 0;
         }
     </style>
 </head>
@@ -64,37 +311,60 @@
             </a>
 
             <!-- Quick Member Switcher & Auth in Header -->
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div class="profile-switcher-pill">
-                    <span style="font-size: 0.8rem; color: var(--muted, #9aacc3);">Scanning for:</span>
-                    <select id="headerProfileSelect" class="profile-switcher-select" aria-label="Select family profile">
-                        <option value="">Loading profiles…</option>
-                    </select>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div class="profile-dropdown" id="profileDropdown">
+                    <button type="button" class="profile-switcher-trigger" id="profileDropdownTrigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="profile-avatar-mini" id="headerAvatarMini">?</span>
+                        <span class="profile-trigger-muted">Scanning for:</span>
+                        <span class="profile-trigger-name" id="headerProfileName">Loading…</span>
+                        <svg class="profile-trigger-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                    <div class="profile-dropdown-menu" id="profileDropdownMenu" role="listbox" aria-label="Select family profile">
+                        <div style="padding: 10px; font-size: 0.82rem; color: var(--muted);">Loading profiles…</div>
+                    </div>
                 </div>
                 <div id="authActions">
-                    <a href="/login" id="loginLink" class="btn button-secondary" style="font-size: 0.82rem; padding: 6px 14px; border-radius: 20px;">Sign In</a>
-                    <button type="button" id="logoutBtn" style="display:none; font-size: 0.82rem; padding: 6px 14px; border-radius: 20px; background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3);">Log Out</button>
+                    <a href="/login" id="loginLink" class="btn button-secondary" style="font-size: 0.82rem; padding: 6px 14px; min-height: 36px; border-radius: 20px;">Sign In</a>
+                    <button type="button" id="logoutBtn" style="display:none; font-size: 0.82rem; padding: 6px 14px; min-height: 36px; border-radius: 20px; background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(197,48,48,0.25);">Log Out</button>
                 </div>
             </div>
         </header>
 
         <section class="hero-panel">
             <div class="hero-content">
-                <span class="eyebrow">FOOD ANALYSIS REPORT</span>
+                <span class="eyebrow">AI FOOD INTELLIGENCE PIPELINE</span>
                 <h1>Understand what's in your food.</h1>
-                <p>Ingredient insights, allergen awareness and smarter alternatives.</p>
-                <div class="hero-tags">
-                    <span class="tag tag-teal">Ingredient insights</span>
-                    <span class="tag tag-amber">Allergen alerts</span>
+                <p>Zero-shot label OCR, additive knowledge retrieval, deterministic allergen matching &amp; RAG insights.</p>
+                <div class="workflow-strip" aria-label="Analysis workflow">
+                    <span class="workflow-step"><strong>1.</strong> OCR / Barcode</span>
+                    <span class="workflow-arrow" aria-hidden="true">→</span>
+                    <span class="workflow-step"><strong>2.</strong> Ingredient KB</span>
+                    <span class="workflow-arrow" aria-hidden="true">→</span>
+                    <span class="workflow-step"><strong>3.</strong> Allergy Engine</span>
+                    <span class="workflow-arrow" aria-hidden="true">→</span>
+                    <span class="workflow-step"><strong>4.</strong> RAG &amp; Swaps</span>
                 </div>
             </div>
-            <div class="hero-orbit" aria-hidden="true">
-                <div class="orbit orbit-one"></div>
-                <div class="orbit orbit-two"></div>
-                <div class="orbit-core">FI</div>
-                <span class="orbit-dot dot-one"></span>
-                <span class="orbit-dot dot-two"></span>
-                <span class="orbit-dot dot-three"></span>
+            <div class="hero-insight-card" id="heroStatusCard">
+                <div class="hero-insight-header">
+                    <span>Live Status</span>
+                    <span class="hero-insight-badge" id="heroStatusBadge">● Ready</span>
+                </div>
+                <div class="hero-insight-row">
+                    <span>Latest Scan</span>
+                    <span id="heroLatestProduct" style="max-width: 135px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Checking…</span>
+                </div>
+                <div class="hero-insight-row">
+                    <span>Member Scans</span>
+                    <span id="heroScanCount">—</span>
+                </div>
+                <div class="hero-insight-row">
+                    <span>Allergy Guard</span>
+                    <span id="heroAllergyGuard">Active</span>
+                </div>
+                <a href="/history" id="heroLastReportLink" style="display: none; margin-top: 10px; font-size: 0.78rem; font-weight: 700; color: var(--teal); text-align: right;">Open last report →</a>
             </div>
         </section>
 
@@ -104,9 +374,9 @@
                 <span style="font-size: 1.6rem;">🛡️</span>
                 <div>
                     <span
-                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--teal, #42e7e4); font-weight: 700; letter-spacing: 0.5px;">Active
+                        style="font-size: 0.72rem; text-transform: uppercase; color: var(--teal); font-weight: 700; letter-spacing: 0.5px;">Active
                         Family Protection</span>
-                    <div id="memberBannerText" style="font-size: 1rem; font-weight: 600; color: #fff;">Scanning for
+                    <div id="memberBannerText" style="font-size: 0.98rem; font-weight: 700; color: var(--text);">Scanning for
                         Member</div>
                 </div>
             </div>
@@ -139,7 +409,10 @@
                 </div>
                 <form id="barcodeForm" class="form-stack">
                     <label for="barcode">Barcode number</label>
-                    <input type="text" id="barcode" placeholder="Enter barcode" required>
+                    <input type="text" id="barcode" placeholder="e.g. 3017620422003 (Nutella)" required>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 0.76rem; color: var(--muted);">Demo: <a href="#" onclick="document.getElementById('barcode').value='3017620422003'; return false;">Nutella</a> · <a href="#" onclick="document.getElementById('barcode').value='7622210449283'; return false;">Oreo</a> · <a href="#" onclick="document.getElementById('barcode').value='5449000000996'; return false;">Cola</a></span>
+                    </div>
                     <button type="submit">Analyze product <span aria-hidden="true">→</span></button>
                 </form>
             </article>
@@ -211,14 +484,86 @@
             window.location.href = "/login";
         }
 
+        function renderProfileDropdown(activeId) {
+            const dropdown = document.getElementById("profileDropdown");
+            const menu = document.getElementById("profileDropdownMenu");
+            const nameEl = document.getElementById("headerProfileName");
+            const avatarEl = document.getElementById("headerAvatarMini");
+            const activeProfile = homeProfiles.find(p => p.id == activeId) || homeProfiles[0];
+
+            if (activeProfile) {
+                nameEl.textContent = activeProfile.name;
+                avatarEl.textContent = (activeProfile.name || "U").charAt(0).toUpperCase();
+            }
+
+            let menuHtml = "";
+            homeProfiles.forEach(p => {
+                const isActive = p.id == activeId;
+                const initial = (p.name || "U").charAt(0).toUpperCase();
+                const sub = p.allergies ? `Allergies: ${p.allergies}` : "No known allergies";
+                menuHtml += `
+                    <button type="button" class="profile-menu-item ${isActive ? 'active' : ''}" data-profile-id="${p.id}" role="option" aria-selected="${isActive}">
+                        <span style="display: inline-flex; align-items: center; gap: 9px;">
+                            <span class="profile-avatar-mini" style="width: 28px; height: 28px; font-size: 0.78rem;">${escapeHTML(initial)}</span>
+                            <span>
+                                <span>${escapeHTML(p.name)}</span>
+                                <span class="profile-menu-sub">${escapeHTML(sub)}</span>
+                            </span>
+                        </span>
+                        ${isActive ? '<span aria-hidden="true">✓</span>' : ''}
+                    </button>
+                `;
+            });
+            menuHtml += `
+                <div class="profile-menu-divider"></div>
+                <a href="/profile" class="profile-menu-manage">+ Manage Family Profiles</a>
+            `;
+            menu.innerHTML = menuHtml;
+
+            menu.querySelectorAll(".profile-menu-item").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const newId = btn.dataset.profileId;
+                    localStorage.setItem("food_intellect_user_id", newId);
+                    renderProfileDropdown(newId);
+                    updateActiveBanner(newId);
+                    dropdown.classList.remove("open");
+                    document.getElementById("profileDropdownTrigger").setAttribute("aria-expanded", "false");
+                });
+            });
+        }
+
+        (function setupDropdownEvents() {
+            const dropdown = document.getElementById("profileDropdown");
+            const trigger = document.getElementById("profileDropdownTrigger");
+            if (!dropdown || !trigger) return;
+
+            trigger.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const isOpen = dropdown.classList.toggle("open");
+                trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!dropdown.contains(e.target)) {
+                    dropdown.classList.remove("open");
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    dropdown.classList.remove("open");
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            });
+        })();
+
         async function initFamilyProfiles() {
             try {
                 const res = await fetch("/api/user/profiles");
                 const data = await res.json();
                 if (data.success && data.profiles && data.profiles.length > 0) {
                     homeProfiles = data.profiles;
-                    const select = document.getElementById("headerProfileSelect");
-                    select.innerHTML = "";
 
                     let activeId = localStorage.getItem("food_intellect_user_id");
                     if (!activeId || !homeProfiles.some(p => p.id == activeId)) {
@@ -226,34 +571,63 @@
                         localStorage.setItem("food_intellect_user_id", activeId);
                     }
 
-                    homeProfiles.forEach(p => {
-                        const opt = document.createElement("option");
-                        opt.value = p.id;
-                        opt.textContent = p.name;
-                        if (p.id == activeId) opt.selected = true;
-                        select.appendChild(opt);
-                    });
-
+                    renderProfileDropdown(activeId);
                     updateActiveBanner(activeId);
-
-                    select.addEventListener("change", (e) => {
-                        const newId = e.target.value;
-                        localStorage.setItem("food_intellect_user_id", newId);
-                        updateActiveBanner(newId);
-                    });
                 }
             } catch (e) {
                 console.error("Failed to load header profiles:", e);
             }
         }
 
-        function updateActiveBanner(id) {
+        async function updateActiveBanner(id) {
             const p = homeProfiles.find(x => x.id == id);
             if (!p) return;
             const allergies = p.allergies ? `Allergies: ${p.allergies}` : "No known allergies";
             const diet = p.dietary_preference ? ` • ${p.dietary_preference}` : "";
             document.getElementById("memberBannerText").innerText = `Protecting ${p.name} (${allergies}${diet})`;
             document.getElementById("chatHeading").innerText = `Ask FoodIntellect (Advising for ${p.name})`;
+
+            // Update live status card
+            const scanCountEl = document.getElementById("heroScanCount");
+            const allergyGuardEl = document.getElementById("heroAllergyGuard");
+            const latestEl = document.getElementById("heroLatestProduct");
+            const badgeEl = document.getElementById("heroStatusBadge");
+            const linkEl = document.getElementById("heroLastReportLink");
+
+            if (scanCountEl) scanCountEl.innerText = p.scan_count ?? 0;
+            if (allergyGuardEl) {
+                const count = p.allergies ? p.allergies.split(",").map(s => s.trim()).filter(Boolean).length : 0;
+                allergyGuardEl.innerText = count > 0 ? `${count} tracked` : "Active";
+            }
+
+            try {
+                const hRes = await fetch(`/api/user/history/${id}`);
+                const hData = await hRes.json();
+                if (hData.success && Array.isArray(hData.history) && hData.history.length > 0) {
+                    const latest = hData.history[0];
+                    if (latestEl) latestEl.innerText = latest.product_name || "Analyzed product";
+                    if (badgeEl) badgeEl.innerText = "✓ Active";
+                    if (linkEl) {
+                        linkEl.style.display = "block";
+                        linkEl.href = "#";
+                        linkEl.onclick = async (ev) => {
+                            ev.preventDefault();
+                            const r = await fetch(`/api/user/analysis/${latest.id}?user_id=${id}`);
+                            const d = await r.json();
+                            if (d.success) {
+                                sessionStorage.setItem("analysis", JSON.stringify(d));
+                                window.location.href = "/result";
+                            }
+                        };
+                    }
+                } else {
+                    if (latestEl) latestEl.innerText = "No scans yet";
+                    if (badgeEl) badgeEl.innerText = "● Ready";
+                    if (linkEl) linkEl.style.display = "none";
+                }
+            } catch (err) {
+                if (latestEl) latestEl.innerText = "Ready to scan";
+            }
         }
 
         async function checkAuth() {
@@ -284,11 +658,195 @@
         checkAuth();
         initFamilyProfiles();
 
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderChatMarkdown(markdown) {
+            if (!markdown) return '';
+
+            // Use marked + DOMPurify if loaded from CDN
+            if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+                try {
+                    const raw = marked.parse(String(markdown));
+                    return typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(raw) : raw;
+                } catch (e) {
+                    console.warn('Marked parse error, using fallback parser:', e);
+                }
+            }
+
+            // Standalone Fallback Markdown & Table Parser
+            const inlineFormat = (text) => {
+                return escapeHTML(text)
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/__(.+?)__/g, '<strong>$1</strong>')
+                    .replace(/\*([^\*]+?)\*/g, '<em>$1</em>')
+                    .replace(/_([^_]+?)_/g, '<em>$1</em>')
+                    .replace(/`([^`]+)`/g, '<code>$1</code>');
+            };
+
+            const lines = String(markdown)
+                .replace(/\r\n?/g, '\n')
+                .split('\n');
+
+            let html = '';
+            let inList = false;
+            let listType = null;
+            let inTable = false;
+            let inCodeBlock = false;
+            let codeBuffer = [];
+
+            const closeList = () => {
+                if (inList) {
+                    html += listType === 'ol' ? '</ol>\n' : '</ul>\n';
+                    inList = false;
+                    listType = null;
+                }
+            };
+
+            const closeTable = () => {
+                if (inTable) {
+                    html += '</tbody></table></div>\n';
+                    inTable = false;
+                }
+            };
+
+            const isTableSeparator = (line) => {
+                return /^\s*\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(line);
+            };
+
+            const splitTableRow = (line) => {
+                let trimmed = line.trim();
+                if (trimmed.startsWith('|')) trimmed = trimmed.substring(1);
+                if (trimmed.endsWith('|')) trimmed = trimmed.substring(0, trimmed.length - 1);
+                return trimmed.split('|').map(c => c.trim());
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const rawLine = lines[i];
+                const line = rawLine.trim();
+
+                // Code block toggle
+                if (line.startsWith('```')) {
+                    if (inCodeBlock) {
+                        html += `<pre><code>${escapeHTML(codeBuffer.join('\n'))}</code></pre>\n`;
+                        codeBuffer = [];
+                        inCodeBlock = false;
+                    } else {
+                        closeList();
+                        closeTable();
+                        inCodeBlock = true;
+                        codeBuffer = [];
+                    }
+                    continue;
+                }
+
+                if (inCodeBlock) {
+                    codeBuffer.push(rawLine);
+                    continue;
+                }
+
+                // Empty line
+                if (!line) {
+                    closeList();
+                    closeTable();
+                    continue;
+                }
+
+                // Table row detection
+                if (line.includes('|')) {
+                    const nextLine = i + 1 < lines.length ? lines[i + 1].trim() : '';
+                    if (!inTable && isTableSeparator(nextLine)) {
+                        closeList();
+                        inTable = true;
+                        const headers = splitTableRow(line);
+                        html += '<div class="table-container"><table class="chat-md-table"><thead><tr>';
+                        headers.forEach(h => {
+                            html += `<th>${inlineFormat(h)}</th>`;
+                        });
+                        html += '</tr></thead><tbody>\n';
+                        i++; // skip separator line
+                        continue;
+                    } else if (inTable) {
+                        if (isTableSeparator(line)) continue;
+                        const cells = splitTableRow(line);
+                        html += '<tr>';
+                        cells.forEach(c => {
+                            html += `<td>${inlineFormat(c)}</td>`;
+                        });
+                        html += '</tr>\n';
+                        continue;
+                    }
+                } else if (inTable) {
+                    closeTable();
+                }
+
+                // Headings
+                const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+                if (headingMatch) {
+                    closeList();
+                    closeTable();
+                    const level = headingMatch[1].length;
+                    html += `<h${level}>${inlineFormat(headingMatch[2])}</h${level}>\n`;
+                    continue;
+                }
+
+                // Horizontal rule
+                if (/^(\-{3,}|\*{3,}|_{3,})$/.test(line)) {
+                    closeList();
+                    closeTable();
+                    html += '<hr class="chat-divider">\n';
+                    continue;
+                }
+
+                // Lists
+                const bulletMatch = line.match(/^[-*+]\s+(.+)$/);
+                const numberMatch = line.match(/^\d+[.)]\s+(.+)$/);
+
+                if (bulletMatch || numberMatch) {
+                    closeTable();
+                    const currentType = numberMatch ? 'ol' : 'ul';
+                    if (!inList || listType !== currentType) {
+                        closeList();
+                        html += currentType === 'ol' ? '<ol class="chat-md-list">\n' : '<ul class="chat-md-list">\n';
+                        inList = true;
+                        listType = currentType;
+                    }
+                    const itemText = bulletMatch ? bulletMatch[1] : numberMatch[1];
+                    html += `<li>${inlineFormat(itemText)}</li>\n`;
+                    continue;
+                }
+
+                closeList();
+                closeTable();
+
+                // Paragraph
+                html += `<p>${inlineFormat(line)}</p>\n`;
+            }
+
+            closeList();
+            closeTable();
+            if (inCodeBlock && codeBuffer.length > 0) {
+                html += `<pre><code>${escapeHTML(codeBuffer.join('\n'))}</code></pre>\n`;
+            }
+
+            return html;
+        }
+
         document.getElementById('chat-send').addEventListener('click', async () => {
-            const prompt = document.getElementById('chat-prompt').value.trim();
+            const promptEl = document.getElementById('chat-prompt');
+            const sendBtn = document.getElementById('chat-send');
+            const prompt = promptEl.value.trim();
             if (!prompt) return;
             const respEl = document.getElementById('chat-response');
-            respEl.innerHTML = '<em>Thinking…</em>';
+            sendBtn.disabled = true;
+            respEl.innerHTML = '<span style="color:var(--teal); font-weight: 600;">Thinking…</span>';
             const userId = parseInt(localStorage.getItem('food_intellect_user_id')) || null;
             try {
                 const r = await fetch('/api/chat/', {
@@ -297,9 +855,11 @@
                     body: JSON.stringify({ prompt, user_id: userId })
                 });
                 const data = await r.json();
-                respEl.textContent = data.answer;
+                respEl.innerHTML = renderChatMarkdown(data.answer);
             } catch (e) {
-                respEl.textContent = 'Error: ' + e.message;
+                respEl.innerHTML = '<span style="color:var(--danger);">Error: ' + escapeHTML(e.message) + '</span>';
+            } finally {
+                sendBtn.disabled = false;
             }
         });
     </script>

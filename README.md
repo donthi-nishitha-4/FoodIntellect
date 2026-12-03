@@ -23,7 +23,7 @@ An AI-powered household food intelligence and allergen defense platform combinin
 | :--- | :--- | :--- | :--- | :--- |
 | **Member 1** | **ThanuSree** | Data & Ingestion Pipeline (`ingestion/`, `src/core/llm.py`) | Multimodal Vision LLM extraction (`qwen/qwen3.8-27b`), OpenCV image preprocessor, EasyOCR pipeline, OpenFoodFacts barcode client, nutrient alternative ranker | ✅ Operational |
 | **Member 2** | **Nishitha** | AI Engine & RAG (`ai_engine/`, `app/api/routes_chat.py`) | Multi-provider failover chain (Groq `gpt-oss-120b`, `qwen3.8-27b`, Gemini `gemini-2.5-flash`), hybrid vector retrieval, RAG summarizer, personalized AI dietitian chatbot | ✅ Operational |
-| **Member 3** | **Poojitha** | App Gateway, Security & UI (`app/`, `schemas/`) | FastAPI gateway, deterministic rule-based allergy engine, PBKDF2 auth & sessions, family multi-profile system, isolated history, glassmorphism UI | ✅ Operational |
+| **Member 3** | **Poojitha** | App Gateway, Security & UI (`app/`, `schemas/`) | FastAPI gateway, deterministic rule-based allergy engine, PBKDF2 auth & sessions, family multi-profile system, isolated history, minimalist culinary-health UI | ✅ Operational |
 
 ---
 
@@ -72,11 +72,11 @@ Follow this sequence to showcase the complete working MVP to reviewers:
    - Navigate to `http://localhost:8000/`.
    - Show that the server instantly redirects unauthenticated users to `/login`.
 2. **Family Account Authentication:**
-   - Log in using family credentials (e.g. `npscr@example.in` / password).
-   - Lands on Home with the active protection banner: *"Protecting NPSCR"*.
+   - Log in using family credentials (e.g. `email@example.in` / password).
+   - Lands on Home with the active protection banner: *"Protecting ABCDE"*.
 3. **Family Profile Switching (Hotstar Style):**
    - Click the header profile switcher or navigate to `/profile`.
-   - Show the interactive avatar carousel displaying members (e.g. **N**, **P**, **S**, **C**, **R**).
+   - Show the interactive avatar carousel displaying members (e.g. **A**, **B**, **C**, **D**, **E**).
    - Select profile **C** (Allergy: *Cashews*).
    - Return to Home: header immediately updates to *"Protecting C (Allergies: Cashews)"*.
 4. **Critical Allergen Detection (Good Day Fruit & Nut Cookies):**
@@ -94,7 +94,7 @@ Follow this sequence to showcase the complete working MVP to reviewers:
    - The chatbot uses profile context to advise specifically for the active family member.
 7. **Family History Isolation:**
    - Visit `/history`.
-   - Click between member tabs (N, P, S, C, R) to show each person's isolated scan count and history cards.
+   - Click between member tabs (A, B, C, D, E) to show each person's isolated scan count and history cards.
    - Click any past scan to view the dynamically verified analysis report.
 8. **Secure Logout:**
    - Click **Log Out**.
@@ -103,6 +103,23 @@ Follow this sequence to showcase the complete working MVP to reviewers:
 ---
 
 ## 🏗️ Repository Layout & Architecture
+
+> 📖 See [`docs/SYSTEM_ARCHITECTURE_AND_FLOW.md`](docs/SYSTEM_ARCHITECTURE_AND_FLOW.md) for the full architecture breakdown, actual system state, and recent ADRs.
+
+```mermaid
+flowchart LR
+    UI["Browser UI (Oat & Sage Theme)"] --> Auth["Auth Guard & Family Profiles (SQLite)"]
+    UI --> Barcode["/api/ingest/barcode (6-14 digits -> OpenFoodFacts)"]
+    UI --> Image["/api/ingest/image (Vision is_food_label Guard -> EasyOCR)"]
+    UI --> Chat["/api/chat/ (Profile Context -> LLM Failover)"]
+    Barcode --> Analyze["/api/analyze/"]
+    Image --> Analyze
+    Analyze --> Allergy["AllergyEngine (Deterministic 11-Class Taxonomy)"]
+    Analyze --> RAG["RAGPipeline (VectorStore + LLM Failover)"]
+    Allergy --> DB[(SQLite: food_intellect.db)]
+    RAG --> DB
+    DB --> Report["/result & /history"]
+```
 
 ```text
 FoodIntellect/
@@ -190,33 +207,89 @@ The following files represent early Phase 0 exploratory specifications or protot
 
 ---
 
-## ⚡ Quick Start & Setup
+## ⚡ Quick Start & Setup (Windows + WSL2 & Ubuntu)
 
-### 1. Environment Activation (WSL Canonical Environment)
+### Do I Need Docker Running?
+**No — Docker is completely optional for running and demoing the MVP.**
+- **Users, Family Profiles, Sessions, and Scan History** are stored in local **SQLite** (`food_intellect.db`), which starts automatically with zero setup.
+- **Docker Desktop (`docker-compose.yml`)** is only used for the optional **PostgreSQL + pgvector** container (`localhost:5445`) in `VectorStore`.
+- **Why you saw *"Docker not connected"*:** On Windows + WSL2, the Docker engine runs *inside* the Docker Desktop application. Even if you started a container earlier, closing Docker Desktop shuts down the Docker daemon—so any `docker` command or connection to port `5445` will fail until Docker Desktop is opened again.
+- **Built-in Fallback:** When Docker/PostgreSQL is off, `VectorStore` automatically falls back to the built-in food-science knowledge base, so RAG analysis, Barcode scanning, OCR, and Ask AI all work normally without Docker.
+
+---
+
+### Option A: Windows (Recommended via WSL2 Ubuntu)
+
+1. **Open Ubuntu (WSL2)** from the Start Menu and clone the repository:
+   ```bash
+   git clone <your-repo-url> FoodIntellect
+   cd FoodIntellect
+   ```
+2. **Create and activate a Python virtual environment:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+3. **Create a `.env` file** in the project root (at least one working LLM API key is required for live AI synthesis and Ask AI):
+   ```env
+   GROQ_API_KEY=gsk_...
+   GEMINI_API_KEY=AIzaSy...
+   OPENROUTER_API_KEY=sk-or-v1-...
+   ```
+4. **Verify which LLM provider is live (not out of credits):**
+   ```bash
+   export PYTHONPATH=.
+   python3 scripts/check_llm_providers.py
+   ```
+5. **Run the automated test suite:**
+   ```bash
+   python3 -m pytest
+   ```
+6. **Start the FastAPI server:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+   Open **`http://localhost:8000`** in your Windows browser (use `Ctrl+Shift+R` on first load).
+
+---
+
+### Option B: Native Ubuntu / Linux
+
 ```bash
-# In your WSL terminal:
-cd ~/AIPMS/FoodIntellect
+git clone <your-repo-url> FoodIntellect
+cd FoodIntellect
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+# Add your API keys to .env, then:
+export PYTHONPATH=.
+python3 scripts/check_llm_providers.py
+python3 -m pytest
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-### 2. Configure Environment Variables (`.env`)
-```env
-GROQ_API_KEY=gsk_...
-GEMINI_API_KEY=AIzaSy...
-OPENROUTER_API_KEY=sk-or-v1-...
+### Option C: Windows PowerShell (Without WSL)
+```powershell
+git clone <your-repo-url> FoodIntellect
+cd FoodIntellect
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:PYTHONPATH = "."
+python scripts\check_llm_providers.py
+python -m pytest
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 3. Run Automated Tests
-```bash
-python -m pytest tests/test_api.py tests/test_ai_engine.py tests/test_ingestion.py -v
-```
+---
 
-### 4. Start the Application
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-Open **`http://localhost:8000`** in your browser.
+### 🧪 Sample Test Dataset
+Use [`data/sample_test_dataset.json`](data/sample_test_dataset.json) for quick demo & API verification:
+- **Barcodes to test on Home:** `3017620422003` (Nutella — Milk & Tree Nuts), `7622210449283` (Oreo — Gluten & Soy), `5449000000996` (Coca-Cola — High Sugar), `0013000006408` (Heinz Ketchup).
+- **Structured JSON payloads:** Ready-to-use `sample_products` for testing `/api/analyze/` (including `Good Day Cashew & Almond Cookies` for `DANGER` alerts and `Rolled Oats & Chia Breakfast Bowl` for `SAFE` scores).
+- **Ask AI prompts:** Pre-written nutritionist questions in `sample_chat_prompts`.
 
 ---
 

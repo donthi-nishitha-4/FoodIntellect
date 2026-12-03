@@ -4,22 +4,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#f7f5f0">
     <title>Sign In / Register | FoodIntellect</title>
     <link rel="stylesheet" href="/static/css/theme.css">
     <style>
+        .auth-shell {
+            max-width: 540px;
+            padding: 24px 26px;
+        }
+
         .auth-container {
-            max-width: 440px;
-            margin: 40px auto;
+            max-width: 100%;
+            margin: 18px auto 0;
+        }
+
+        .auth-shell .page-header {
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .auth-shell .page-header h1 {
+            font-size: 1.55rem;
+            margin: 6px 0 4px;
+        }
+
+        .auth-shell .page-header p {
+            font-size: 0.9rem;
+        }
+
+        .auth-shell .form-panel {
+            padding: 20px;
+        }
+
+        .auth-shell .panel-title {
+            padding-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .auth-tabs {
             display: flex;
-            background: rgba(16, 27, 45, 0.7);
-            border-radius: 14px;
+            background: var(--surface-raised);
+            border-radius: 12px;
             padding: 4px;
-            margin-bottom: 24px;
-            border: 1px solid var(--border, #293b54);
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
         }
 
         .auth-tab {
@@ -27,30 +55,75 @@
             padding: 10px;
             text-align: center;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             cursor: pointer;
             border-radius: 10px;
-            color: var(--muted, #9aacc3);
+            color: var(--muted);
             border: none;
             background: transparent;
             transition: all 0.2s ease;
         }
 
         .auth-tab.active {
-            background: rgba(66, 231, 228, 0.15);
-            color: var(--teal, #42e7e4);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            background: var(--surface);
+            color: var(--teal);
+            box-shadow: 0 2px 8px rgba(27, 36, 32, 0.08);
+        }
+
+        .reg-chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .reg-chip {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            padding: 5px 11px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .reg-chip:hover {
+            border-color: var(--teal);
+            background: var(--teal-soft);
+        }
+
+        .reg-chip.active {
+            background: var(--teal-soft);
+            border-color: var(--teal);
+            color: var(--teal);
+            font-weight: 700;
         }
     </style>
 </head>
 
 <body>
-    <main class="app-shell page-shell">
-        <header class="page-header" style="text-align: center;">
-            <div style="font-size: 1.8rem; margin-bottom: 12px; font-weight: 800; color: var(--teal, #42e7e4); letter-spacing: -0.5px;">🥗 FoodIntellect</div>
-            <span class="eyebrow">FAMILY HEALTH &amp; SECURITY</span>
+    <main class="app-shell auth-shell">
+        <header class="page-header">
+            <div style="display: inline-flex; align-items: center; gap: 11px; margin-bottom: 10px;">
+                <span class="brand-mark" aria-hidden="true" style="width: 38px; height: 38px; border-radius: 10px;">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px;">
+                        <path
+                            d="M8 5.5a3 3 0 0 1 5.7-1.2M6.5 9.5a3 3 0 0 0 0 5.8M8 18.5a3 3 0 0 0 5.7 1.2M13 4.5v15M13 8h4a2.5 2.5 0 0 0 0-5M13 12h5M13 16h3a2.5 2.5 0 0 1 0 5M6.5 12.4h6.5"
+                            stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="brand-copy" style="text-align: left;">
+                    <strong style="font-size: 1.12rem;">FoodIntellect</strong>
+                    <small style="font-size: 0.68rem;">AI FOOD INTELLIGENCE</small>
+                </span>
+            </div>
+            <div>
+                <span class="eyebrow">FAMILY HEALTH &amp; SECURITY</span>
+            </div>
             <h1>Secure Your Health Data</h1>
-            <p>Sign in to manage your family's dietary safety profiles and private scan histories.</p>
+            <p>Sign in to manage family dietary safety profiles and scan histories.</p>
         </header>
 
         <div class="auth-container">
@@ -79,7 +152,8 @@
                         <input type="password" id="loginPassword" placeholder="••••••••" required>
                     </div>
                     <div class="form-actions field-full" style="margin-top: 10px;">
-                        <button type="submit" style="width: 100%;">Sign In to FoodIntellect <span aria-hidden="true">→</span></button>
+                        <button type="submit" style="width: 100%;">Sign In to FoodIntellect <span
+                                aria-hidden="true">→</span></button>
                         <p id="loginMessage" class="form-message" aria-live="polite" style="margin-top: 12px;"></p>
                     </div>
                 </form>
@@ -96,34 +170,78 @@
                 </div>
 
                 <form id="registerForm" class="profile-form">
-                    <div class="field-group field-full">
-                        <label for="regName">Account / Main Name</label>
-                        <input type="text" id="regName" placeholder="e.g. Astra, Nishi, Mom" required>
+                    <div class="field-group">
+                        <label for="regName">Main Name</label>
+                        <input type="text" id="regName" placeholder="e.g. Nishitha" required>
                     </div>
-                    <div class="field-group field-full">
+                    <div class="field-group">
                         <label for="regEmail">Family Email</label>
                         <input type="email" id="regEmail" placeholder="family@example.com" required>
                     </div>
                     <div class="field-group field-full">
                         <label for="regPassword">Create Password</label>
-                        <input type="password" id="regPassword" placeholder="At least 6 characters" minlength="6" required>
+                        <input type="password" id="regPassword" placeholder="At least 6 characters" minlength="6"
+                            required>
                     </div>
                     <div class="field-group field-full">
-                        <label for="regAllergies">Known Allergies <span class="optional-label">Optional</span></label>
-                        <input type="text" id="regAllergies" placeholder="e.g. Peanuts, Dairy, Gluten">
+                        <label for="regAllergies">
+                            <span>Known Allergies</span>
+                            <span class="optional-label" style="font-size: 0.76rem; color: var(--muted, #9aacc3);">Click
+                                quick presets or type</span>
+                        </label>
+                        <input type="text" id="regAllergies" placeholder="e.g. Peanuts, Dairy, Gluten"
+                            oninput="updateRegChipsState()">
+                        <div class="reg-chip-group" id="regChipGroup">
+                            <span class="reg-chip" onclick="toggleRegChip('Dairy')">🥛 Dairy</span>
+                            <span class="reg-chip" onclick="toggleRegChip('Peanuts')">🥜 Peanuts</span>
+                            <span class="reg-chip" onclick="toggleRegChip('Tree Nuts')">🌰 Nuts</span>
+                            <span class="reg-chip" onclick="toggleRegChip('Gluten')">🌾 Gluten</span>
+                            <span class="reg-chip" onclick="toggleRegChip('Soy')">🌱 Soy</span>
+                            <span class="reg-chip" onclick="toggleRegChip('Eggs')">🥚 Eggs</span>
+                            <span class="reg-chip" onclick="toggleRegChip('Cashew')">🌰 Cashew</span>
+                        </div>
                     </div>
                     <div class="form-actions field-full" style="margin-top: 10px;">
-                        <button type="submit" style="width: 100%;">Register &amp; Start Protecting <span aria-hidden="true">→</span></button>
+                        <button type="submit" style="width: 100%;">Register &amp; Start Protecting <span
+                                aria-hidden="true">→</span></button>
                         <p id="regMessage" class="form-message" aria-live="polite" style="margin-top: 12px;"></p>
                     </div>
                 </form>
             </section>
         </div>
 
-        <footer class="app-footer" style="margin-top: 40px;">FoodIntellect <span>•</span> Private &amp; encrypted family nutrition data</footer>
+        <footer class="app-footer" style="margin-top: 40px;">FoodIntellect <span>•</span> Private &amp; encrypted family
+            nutrition data</footer>
     </main>
 
     <script>
+        function toggleRegChip(name) {
+            const input = document.getElementById('regAllergies');
+            const parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
+            const idx = parts.findIndex(p => p.toLowerCase() === name.toLowerCase());
+            if (idx >= 0) {
+                parts.splice(idx, 1);
+            } else {
+                parts.push(name);
+            }
+            input.value = parts.join(', ');
+            updateRegChipsState();
+        }
+
+        function updateRegChipsState() {
+            const input = document.getElementById('regAllergies');
+            const val = input.value.toLowerCase();
+            const chips = document.querySelectorAll('#regChipGroup .reg-chip');
+            chips.forEach(chip => {
+                const text = chip.textContent.toLowerCase();
+                const matched = ['dairy', 'peanuts', 'tree nuts', 'gluten', 'soy', 'eggs', 'cashew'].some(a =>
+                    text.includes(a) && val.includes(a)
+                );
+                if (matched) chip.classList.add('active');
+                else chip.classList.remove('active');
+            });
+        }
+
         function switchTab(tab) {
             if (tab === 'login') {
                 document.getElementById('tabLogin').classList.add('active');
@@ -215,4 +333,3 @@
 </body>
 
 </html>
-

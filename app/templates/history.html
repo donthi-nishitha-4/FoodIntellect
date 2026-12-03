@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#f7f5f0">
     <title>Analysis History | FoodIntellect</title>
     <link rel="stylesheet" href="/static/css/theme.css">
     <style>
@@ -22,9 +22,9 @@
             font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
-            border: 1px solid var(--border, #293b54);
-            background: var(--surface-raised, #142136);
-            color: var(--muted, #9aacc3);
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--muted);
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -33,19 +33,19 @@
         }
 
         .member-tab:hover {
-            color: #fff;
-            border-color: var(--border-strong, #36516c);
+            color: var(--text);
+            border-color: var(--border-strong);
         }
 
         .member-tab.active {
-            background: rgba(66, 231, 228, 0.15);
-            border-color: var(--teal, #42e7e4);
-            color: var(--teal, #42e7e4);
-            box-shadow: 0 0 14px rgba(66, 231, 228, 0.2);
+            background: var(--teal-soft);
+            border-color: var(--teal);
+            color: var(--teal);
         }
 
         .tab-badge {
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(27, 36, 32, 0.08);
+            color: var(--text);
             padding: 2px 7px;
             border-radius: 12px;
             font-size: 0.75rem;
@@ -55,17 +55,30 @@
 
 <body>
     <main class="app-shell page-shell">
-        <header class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-            <div>
-                <a class="back-link" href="/">← Home</a>
-                <span class="eyebrow">YOUR ACTIVITY</span>
-                <h1>Analysis history</h1>
-                <p>Revisit food products analyzed for each family member.</p>
+        <div class="topbar" style="margin-bottom: 18px;">
+            <a class="brand" href="/" aria-label="FoodIntellect home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M8 5.5a3 3 0 0 1 5.7-1.2M6.5 9.5a3 3 0 0 0 0 5.8M8 18.5a3 3 0 0 0 5.7 1.2M13 4.5v15M13 8h4a2.5 2.5 0 0 0 0-5M13 12h5M13 16h3a2.5 2.5 0 0 1 0 5M6.5 12.4h6.5"
+                            stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="brand-copy">
+                    <strong>FoodIntellect</strong>
+                    <small>AI FOOD INTELLIGENCE</small>
+                </span>
+            </a>
+            <div id="historyAuthActions" style="display: flex; align-items: center; gap: 10px;">
+                <a class="back-link" href="/" style="margin-bottom: 0;">← Home</a>
+                <a href="/login" id="historyLoginBtn" class="btn button-secondary" style="font-size: 0.84rem; padding: 6px 14px; min-height: 36px;">Sign In</a>
+                <button type="button" id="historyLogoutBtn" style="display: none; font-size: 0.84rem; padding: 6px 14px; min-height: 36px; border-radius: 20px; background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(197,48,48,0.25);">Log Out</button>
             </div>
-            <div id="historyAuthActions" style="margin-top: 10px;">
-                <a href="/login" id="historyLoginBtn" class="btn button-secondary" style="font-size: 0.85rem; padding: 8px 16px;">Sign In / Register</a>
-                <button type="button" id="historyLogoutBtn" style="display: none; font-size: 0.85rem; padding: 8px 16px; border-radius: 20px; background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3);">Log Out</button>
-            </div>
+        </div>
+        <header class="page-header">
+            <span class="eyebrow">YOUR ACTIVITY</span>
+            <h1>Analysis history</h1>
+            <p>Revisit food products analyzed for each family member.</p>
         </header>
 
         <section class="panel history-panel">

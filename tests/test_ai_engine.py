@@ -1,7 +1,7 @@
 """
 Member 2 - Independent AI Engine Test Suite
 """
-from schemas.contracts import ProductData, UserProfile, AllergyResult
+from schemas.contracts import ProductData, NutritionFacts, UserProfile, AllergyResult
 from ai_engine.extraction.ocr_cleaner import LLMOCRCleaner
 from ai_engine.embeddings.vector_store import VectorStore
 from ai_engine.rag_pipeline import RAGPipeline
@@ -31,7 +31,8 @@ def test_rag_pipeline_synthesis():
     product = ProductData(
         product_id="test_001",
         product_name="Test Cookie",
-        ingredients=["Wheat Flour", "Sugar", "Palm Oil"]
+        ingredients=["Wheat Flour", "Sugar", "Palm Oil"],
+        nutrition=NutritionFacts(sugars_g=15.0, saturated_fat_g=4.0, sodium_mg=120.0),
     )
     allergy_check = AllergyResult(
         user_id="usr_1",

@@ -9,7 +9,7 @@ POST /api/analyze/
   - Returns AnalysisResponse JSON
 """
 # pyrefly: ignore[missing-import]
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 from typing import List, Optional
 import json
@@ -25,6 +25,7 @@ from schemas.contracts import (
 from app.core.allergy_engine import AllergyEngine
 from app.db.session import get_db
 from app.db.models import AnalysisHistory
+from app.api.routes_auth import get_current_user_optional
 from ai_engine.routes_analyze_helper import execute_full_analysis
 
 router = APIRouter(
@@ -81,6 +82,7 @@ def _build_product_data(req: ProductRequest) -> ProductData:
 @router.post("/")
 def analyze_product(
     product_req: ProductRequest,
+    request: Request = None,  # type: ignore[assignment]
     db: Session = Depends(get_db)
 ):
     """
@@ -102,6 +104,11 @@ def analyze_product(
             target_uid = int(str(product_req.user_id).strip())
         except (ValueError, TypeError):
             target_uid = None
+
+    if not target_uid and request is not None:
+        auth_user = get_current_user_optional(request, db)
+        if auth_user:
+            target_uid = auth_user.id
 
     if not user_allergies:
         try:
@@ -183,13 +190,17 @@ def analyze_product(
 
         # Healthier alternative recommendation (separate from allergen warning)
         if not allergy_result.is_safe:
-            rec_message = f"⚠️ ALLERGEN WARNING: Do not consume. Contains {', '.join(allergy_result.matched_allergens).upper()} matching your profile allergy. Choose an allergen-certified safe alternative."
-            rec_type = "allergy_alert"
+            if allergy_result.warning_level == "DANGER":
+                rec_message = f"⚠️ ALLERGEN WARNING: Do not consume. Contains {', '.join(allergy_result.matched_allergens).upper()} matching your profile allergy. Choose an allergen-certified safe alternative."
+                rec_type = "allergy_alert"
+            else:
+                rec_message = "⚠️ UNVERIFIED INGREDIENTS: Barcode data did not contain an ingredients list. Check physical packaging for allergens before consuming."
+                rec_type = "unverified_warning"
         else:
             # Find a non-allergen takeaway for nutrition recommendation
             rec_candidates = [
                 t for t in analysis_response.key_takeaways
-                if not t.startswith("✓ No matching") and not t.startswith("🚨") and not t.startswith("⚠ Allergen")
+                if not t.startswith("✓ No matching") and not t.startswith("🚨") and not t.startswith("⚠ Allergen") and not t.startswith("⚠️ INSUFFICIENT")
             ]
             rec_message = rec_candidates[-1] if rec_candidates else "Compare nutrition labels for a lower-sugar or whole-grain alternative."
             rec_type = "healthier alternative"
@@ -201,6 +212,7 @@ def analyze_product(
             "key_takeaways": analysis_response.key_takeaways,
             "ingredient_analysis": ingredient_analysis,
             "allergens": product.allergens,
+            "nutrition": product.nutrition.model_dump(),
             "allergy_warning": allergy_warning,
             "confidence_score": analysis_response.confidence_score,
             "health_summary": (
@@ -238,15 +250,20 @@ def analyze_product(
             "key_takeaways": [],
             "ingredient_analysis": [{"ingredient": i, "category": "Ingredient", "explanation": ""} for i in product.ingredients],
             "allergens": product.allergens,
+            "nutrition": product.nutrition.model_dump(),
             "allergy_warning": fallback_allergy_warning,
             "confidence_score": 0.5,
             "health_summary": f"Health Score: {health_score}/100",
             "recommendation": {
-                "type": "allergy_alert" if not allergy_result.is_safe else "healthier alternative",
+                "type": "allergy_alert" if allergy_result.warning_level == "DANGER" else ("unverified_warning" if allergy_result.warning_level == "WARNING" else "healthier alternative"),
                 "message": (
                     f"⚠️ ALLERGEN WARNING: Do not consume. Contains {', '.join(allergy_result.matched_allergens).upper()}."
-                    if not allergy_result.is_safe
-                    else "Compare labels for lower sugar and sodium alternatives."
+                    if allergy_result.warning_level == "DANGER"
+                    else (
+                        "⚠️ UNVERIFIED INGREDIENTS: Check the physical package for allergen warnings before consuming."
+                        if allergy_result.warning_level == "WARNING"
+                        else "Compare labels for lower sugar and sodium alternatives."
+                    )
                 ),
             },
             "pipeline": "deterministic_fallback",
@@ -255,8 +272,14 @@ def analyze_product(
 
     # Save to DB history
     try:
-        raw_uid = str(product_req.user_id).strip() if product_req.user_id else ""
-        saved_uid = int(raw_uid) if raw_uid.isdigit() else 0
+        saved_uid = target_uid or 0
+        if saved_uid == 0:
+            raw_uid = str(product_req.user_id).strip() if product_req.user_id else ""
+            saved_uid = int(raw_uid) if raw_uid.isdigit() else 0
+        if saved_uid == 0 and request is not None:
+            auth_user = get_current_user_optional(request, db)
+            if auth_user:
+                saved_uid = auth_user.id
         if saved_uid == 0:
             from app.db.models import User as DBUser
             latest_user = db.query(DBUser).order_by(DBUser.id.desc()).first()

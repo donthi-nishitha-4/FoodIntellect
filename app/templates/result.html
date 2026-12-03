@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#f7f5f0">
 
     <title>Food Analysis | FoodIntellect</title>
 
@@ -13,10 +13,10 @@
     <style>
         .markdown-content {
             padding: 0 24px 20px;
-            color: #c2d0e1;
-            line-height: 1.8;
+            color: var(--text);
+            line-height: 1.75;
             overflow-wrap: anywhere;
-            background: var(--surface, #101b2d);
+            background: var(--surface);
         }
 
         .markdown-content h1,
@@ -25,25 +25,17 @@
             margin: 18px 0 10px;
             padding: 0;
             border: none;
-            color: var(--teal, #42e7e4);
+            color: var(--teal);
             background: transparent;
             line-height: 1.4;
         }
 
-        .markdown-content h1 {
-            font-size: 1.4rem;
-        }
-
-        .markdown-content h2 {
-            font-size: 1.2rem;
-        }
-
-        .markdown-content h3 {
-            font-size: 1.05rem;
-        }
+        .markdown-content h1 { font-size: 1.35rem; }
+        .markdown-content h2 { font-size: 1.18rem; }
+        .markdown-content h3 { font-size: 1.04rem; }
 
         .markdown-content p {
-            margin: 0 0 14px;
+            margin: 0 0 12px;
             padding: 0;
             border: none;
             color: inherit;
@@ -51,157 +43,410 @@
         }
 
         .markdown-content strong {
-            color: #f4f8ff;
-            font-weight: 750;
+            color: var(--text);
+            font-weight: 700;
         }
 
         .markdown-content em {
-            color: var(--amber, #ffc34d);
+            color: var(--amber);
         }
 
         .markdown-content ul,
         .markdown-content ol {
-            margin: 8px 0 18px;
-            padding-left: 25px;
+            margin: 8px 0 16px;
+            padding-left: 22px;
             border: none;
             background: transparent;
         }
 
         .markdown-content li {
-            margin: 8px 0;
-            padding: 10px 12px;
-            border: 1px solid var(--border, #293b54);
+            margin: 6px 0;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
             border-radius: 9px;
-            color: #c2d0e1;
-            background: rgba(10, 20, 34, 0.5);
+            color: var(--text);
+            background: var(--surface-soft);
         }
 
         .markdown-content code {
             padding: 2px 5px;
             border-radius: 4px;
-            color: var(--teal, #42e7e4);
-            background: #0b1422;
+            color: var(--teal);
+            background: var(--surface-raised);
+        }
+
+        .markdown-content .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin: 14px 0;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background: var(--surface);
+        }
+
+        .markdown-content th {
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-weight: 700;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .markdown-content td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .markdown-content tr:last-child td {
+            border-bottom: none;
+        }
+
+        .markdown-content tr:hover {
+            background: var(--surface-soft);
         }
 
         .result-section {
             margin-bottom: 14px;
             overflow: hidden;
-            border: 1px solid var(--border, #293b54);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            background: var(--surface, #101b2d);
+            background: var(--surface);
         }
 
         .result-section>h2 {
             margin: 0;
             padding: 20px 24px;
-            color: var(--text, #f3f7fc);
-            background: var(--surface-raised, #142136);
+            color: var(--text);
+            background: var(--surface-raised);
             overflow-wrap: anywhere;
         }
 
         .result-section>h3 {
             margin: 0;
             padding: 17px 24px 8px;
-            color: var(--teal, #42e7e4);
-            background: var(--surface, #101b2d);
+            color: var(--teal);
+            background: var(--surface);
             border: none;
         }
 
         .result-section>p {
             margin: 0;
             padding: 0 24px 20px;
-            color: #c2d0e1;
-            background: var(--surface, #101b2d);
+            color: var(--muted);
+            background: var(--surface);
             overflow-wrap: anywhere;
         }
 
         .result-section>ul {
             margin: 0;
             padding: 8px 24px 20px 44px;
-            color: #c2d0e1;
-            background: var(--surface, #101b2d);
+            color: var(--text);
+            background: var(--surface);
         }
 
         .result-section>ul li {
             margin: 8px 0;
             padding: 12px;
-            border: 1px solid var(--border, #293b54);
+            border: 1px solid var(--border);
             border-radius: 10px;
-            background: #101e30;
+            background: var(--surface-soft);
         }
 
         .result-section>ul li b {
-            color: var(--amber, #ffc34d);
+            color: var(--amber);
         }
 
         .allergen-section {
-            border-color: rgba(255, 195, 77, 0.35);
-            background: rgba(255, 195, 77, 0.04);
+            border-color: rgba(184, 98, 20, 0.28);
+            background: var(--amber-soft);
         }
 
         .allergen-section>h3 {
-            color: var(--amber, #ffc34d);
-            background: rgba(255, 195, 77, 0.08);
+            color: var(--amber);
+            background: var(--amber-soft);
         }
 
         .allergen-section>p {
-            background: rgba(255, 195, 77, 0.04);
+            background: var(--amber-soft);
+            color: var(--text);
         }
 
         .allergy-danger-card {
-            border: 2px solid #ef4444 !important;
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(185, 28, 28, 0.14)) !important;
-            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
-            padding: 22px 24px;
-            margin-bottom: 20px;
+            border: 2px solid #dc2626 !important;
+            background: #fef2f2 !important;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.12);
+            padding: 20px 22px;
+            margin-bottom: 18px;
             border-radius: 16px;
-            animation: pulse-danger 2s infinite ease-in-out;
-        }
-
-        @keyframes pulse-danger {
-            0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
-            50% { box-shadow: 0 0 35px rgba(239, 68, 68, 0.45); }
         }
 
         .allergy-safe-card {
-            border: 1px solid rgba(16, 185, 129, 0.45) !important;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 78, 59, 0.08)) !important;
+            border: 1px solid rgba(21, 128, 61, 0.3) !important;
+            background: #ecfdf5 !important;
             padding: 16px 20px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             border-radius: 14px;
         }
 
         .allergy-pill {
             display: inline-block;
-            background: #ef4444;
+            background: #dc2626;
             color: #fff;
             padding: 4px 10px;
             border-radius: 6px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             text-transform: uppercase;
+        }
+
+        .allergy-warning-card {
+            border: 2px solid #d97706 !important;
+            background: #fffbeb !important;
+            box-shadow: 0 4px 16px rgba(217, 119, 6, 0.1);
+            padding: 20px 22px;
+            margin-bottom: 18px;
+            border-radius: 16px;
+        }
+
+        .allergy-pill-amber {
+            display: inline-block;
+            background: #d97706;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        /* Macro Nutri-Bars */
+        .macro-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .macro-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .macro-label {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .macro-val {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .macro-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-low { background: #dcfce7; color: #166534; }
+        .badge-med { background: #fef3c7; color: #92400e; }
+        .badge-high { background: #fee2e2; color: #991b1b; }
+
+        /* Accordions */
+        details.report-accordion {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 14px;
+            background: var(--surface);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        details.report-accordion summary {
+            padding: 16px 20px;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--teal);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-raised);
+            user-select: none;
+        }
+
+        details.report-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.report-accordion summary::after {
+            content: "▼";
+            font-size: 0.76rem;
+            color: var(--muted);
+            transition: transform 0.2s ease;
+        }
+
+        details.report-accordion[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        details.report-accordion .accordion-body {
+            padding: 18px 20px;
+        }
+
+        @media (max-width: 600px) {
+            .macro-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         .allergy-match-chip {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: rgba(239, 68, 68, 0.35);
-            border: 1px solid rgba(239, 68, 68, 0.8);
-            color: #fff;
+            background: #fee2e2;
+            border: 1px solid #f87171;
+            color: #991b1b;
             padding: 3px 10px;
             border-radius: 8px;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             font-weight: 700;
         }
 
         .empty-result {
             padding: 24px;
-            border: 1px solid var(--border, #293b54);
+            border: 1px solid var(--border);
             border-radius: 14px;
-            color: var(--muted, #9aacc3);
-            background: var(--surface, #101b2d);
+            color: var(--muted);
+            background: var(--surface-soft);
+        }
+
+        /* Product Overview & Pipeline Strip */
+        .overview-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface-raised);
+        }
+
+        .overview-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .meta-pill-teal {
+            background: var(--teal-soft);
+            border-color: rgba(27, 107, 79, 0.22);
+            color: var(--teal);
+        }
+
+        .score-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 108px;
+            padding: 10px 16px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .score-num {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .pipeline-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .pipeline-tile {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .pipeline-tile-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .pipeline-tile-val {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        @media (max-width: 680px) {
+            .pipeline-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         @media (max-width: 520px) {
@@ -231,16 +476,33 @@
 <body>
 
     <main class="app-shell page-shell">
+        <div class="topbar" style="margin-bottom: 18px;">
+            <a class="brand" href="/" aria-label="FoodIntellect home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M8 5.5a3 3 0 0 1 5.7-1.2M6.5 9.5a3 3 0 0 0 0 5.8M8 18.5a3 3 0 0 0 5.7 1.2M13 4.5v15M13 8h4a2.5 2.5 0 0 0 0-5M13 12h5M13 16h3a2.5 2.5 0 0 1 0 5M6.5 12.4h6.5"
+                            stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="brand-copy">
+                    <strong>FoodIntellect</strong>
+                    <small>AI FOOD INTELLIGENCE</small>
+                </span>
+            </a>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a class="back-link" href="/history" style="margin-bottom: 0;">◷ History</a>
+                <a class="back-link" href="/" style="margin-bottom: 0;">← Back to home</a>
+            </div>
+        </div>
 
         <header class="page-header">
-            <a class="back-link" href="/">← Back to home</a>
-
             <span class="eyebrow">FOOD ANALYSIS REPORT</span>
 
             <h1>Your food insights</h1>
 
             <p>
-                A closer look at ingredients, allergens and recommendations.
+                Ingredient extraction, allergen profile matching, RAG synthesis &amp; healthier alternatives.
             </p>
         </header>
 
@@ -309,6 +571,7 @@
             let html = "";
             let paragraph = [];
             let listType = null;
+            let inTable = false;
 
             function closeParagraph() {
                 if (paragraph.length > 0) {
@@ -324,64 +587,108 @@
                 }
             }
 
-            for (const rawLine of lines) {
+            function closeTable() {
+                if (inTable) {
+                    html += "</tbody></table></div>";
+                    inTable = false;
+                }
+            }
 
+            const isTableSeparator = (line) => {
+                return /^\s*\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(line);
+            };
+
+            const splitTableRow = (line) => {
+                let trimmed = line.trim();
+                if (trimmed.startsWith('|')) trimmed = trimmed.substring(1);
+                if (trimmed.endsWith('|')) trimmed = trimmed.substring(0, trimmed.length - 1);
+                return trimmed.split('|').map(c => c.trim());
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const rawLine = lines[i];
                 const line = rawLine.trim();
 
                 if (!line) {
                     closeParagraph();
                     closeList();
+                    closeTable();
                     continue;
                 }
 
-                // Markdown headings: #, ## and ###
+                // Table row detection
+                if (line.includes('|')) {
+                    const nextLine = i + 1 < lines.length ? lines[i + 1].trim() : '';
+                    if (!inTable && isTableSeparator(nextLine)) {
+                        closeParagraph();
+                        closeList();
+                        inTable = true;
+                        const headers = splitTableRow(line);
+                        html += '<div class="table-wrap"><table><thead><tr>';
+                        headers.forEach(h => {
+                            html += `<th>${inlineFormat(h)}</th>`;
+                        });
+                        html += '</tr></thead><tbody>';
+                        i++; // Skip delimiter row
+                        continue;
+                    } else if (inTable) {
+                        if (isTableSeparator(line)) continue;
+                        const cells = splitTableRow(line);
+                        html += '<tr>';
+                        cells.forEach(c => {
+                            html += `<td>${inlineFormat(c)}</td>`;
+                        });
+                        html += '</tr>';
+                        continue;
+                    }
+                } else if (inTable) {
+                    closeTable();
+                }
 
+                // Markdown headings: #, ## and ###
                 const heading = line.match(/^(#{1,3})\s+(.+)$/);
 
                 if (heading) {
                     closeParagraph();
                     closeList();
+                    closeTable();
 
                     const level = heading[1].length;
-
                     html += `<h${level}>${inlineFormat(heading[2])}</h${level}>`;
                     continue;
                 }
 
                 // Unordered lists
-
                 const bullet = line.match(/^[-*+]\s+(.+)$/);
 
                 // Ordered lists
-
                 const numbered = line.match(/^\d+[.)]\s+(.+)$/);
 
                 if (bullet || numbered) {
-
                     closeParagraph();
+                    closeTable();
 
                     const requiredType = numbered ? "ol" : "ul";
 
                     if (listType !== requiredType) {
                         closeList();
-
                         html += `<${requiredType} class="markdown-list">`;
                         listType = requiredType;
                     }
 
                     const item = bullet ? bullet[1] : numbered[1];
-
                     html += `<li>${inlineFormat(item)}</li>`;
                     continue;
                 }
 
                 closeList();
-
+                closeTable();
                 paragraph.push(line);
             }
 
             closeParagraph();
             closeList();
+            closeTable();
 
             return html;
         }
@@ -412,16 +719,60 @@
                 const a = data.analysis;
                 let html = "";
 
-                // Product name
+                const score = typeof a.health_score === "number" ? a.health_score : null;
+                const scoreColor = score === null || score === 0 ? "var(--muted)" : (score >= 70 ? "#15803d" : (score >= 45 ? "#b45309" : "#c53030"));
+                const scoreText = score === null || score === 0 ? "N/A" : `${score}/100`;
+                const scoreBand = score === null || score === 0 ? "UNRATED" : (score >= 70 ? "GOOD CHOICE" : (score >= 45 ? "MODERATE" : "LIMIT INTAKE"));
+                const pipelineLabel = a.pipeline === "rag_llm" ? "AI RAG + LLM" : "Deterministic Engine";
+                const confPct = typeof a.confidence_score === "number" ? `${Math.round(a.confidence_score * 100)}% confidence` : "Verified";
+
+                const ingListPre = Array.isArray(a.ingredient_analysis) ? a.ingredient_analysis : [];
+                const flaggedAdditives = ingListPre.filter(i => ["Sweetener", "Preservative", "Food Coloring", "Fat"].includes(i.category)).length;
+                const allergyTileVal = a.allergy_warning
+                    ? (a.allergy_warning.level === "DANGER" ? "🚨 Conflict" : (a.allergy_warning.level === "SAFE" ? "✓ Safe" : "⚠ Unverified"))
+                    : "Checked";
+                const altTileVal = (a.recommendation && a.recommendation.type === "allergy_alert") ? "Avoid Product" : "Swap Ready";
+
+                // Product Overview Hero Card
                 html += `
-                    <div class="result-section">
-                        <h2>${escapeHTML(a.product_name || "Unknown Product")}</h2>
+                    <div class="overview-card">
+                        <div style="flex: 1; min-width: 220px;">
+                            <span class="eyebrow">ANALYSIS COMPLETE</span>
+                            <h2 style="margin: 4px 0 0; font-size: 1.45rem; font-weight: 800; color: var(--text);">${escapeHTML(a.product_name || "Unknown Product")}</h2>
+                            <div class="overview-meta">
+                                <span class="meta-pill meta-pill-teal">⚡ ${escapeHTML(pipelineLabel)}</span>
+                                <span class="meta-pill">${escapeHTML(confPct)}</span>
+                            </div>
+                        </div>
+                        <div class="score-box">
+                            <div class="score-num" style="color: ${scoreColor};">${scoreText}</div>
+                            <div class="score-label">${scoreBand}</div>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-strip">
+                        <div class="pipeline-tile">
+                            <div class="pipeline-tile-title">Ingredients</div>
+                            <div class="pipeline-tile-val">${ingListPre.length} extracted</div>
+                        </div>
+                        <div class="pipeline-tile">
+                            <div class="pipeline-tile-title">Allergen Match</div>
+                            <div class="pipeline-tile-val">${allergyTileVal}</div>
+                        </div>
+                        <div class="pipeline-tile">
+                            <div class="pipeline-tile-title">Additives &amp; Fats</div>
+                            <div class="pipeline-tile-val">${flaggedAdditives} flagged</div>
+                        </div>
+                        <div class="pipeline-tile">
+                            <div class="pipeline-tile-title">Alternatives</div>
+                            <div class="pipeline-tile-val">${altTileVal}</div>
+                        </div>
                     </div>
                 `;
 
-                // Allergy Safety Alert (DANGER or SAFE)
+                // Allergy Safety Alert (DANGER, WARNING, or SAFE)
                 if (a.allergy_warning) {
-                    if (a.allergy_warning.level === "DANGER" || a.allergy_warning.level === "WARNING") {
+                    if (a.allergy_warning.level === "DANGER") {
                         const matchedChips = Array.isArray(a.allergy_warning.matched) && a.allergy_warning.matched.length > 0
                             ? a.allergy_warning.matched.map(m => `<span class="allergy-match-chip">⚠️ ${escapeHTML(m.toUpperCase())}</span>`).join(" ")
                             : "";
@@ -433,20 +784,40 @@
                                     <div style="flex: 1;">
                                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
                                             <span class="allergy-pill">DANGER • ALLERGEN CONFLICT</span>
-                                            <span style="color: #fca5a5; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.05em;">DO NOT CONSUME</span>
+                                            <span style="color: #b91c1c; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.04em;">DO NOT CONSUME</span>
                                         </div>
-                                        <h3 style="color: #fff; margin: 4px 0 8px; font-size: 1.28rem; font-weight: 800; padding: 0; background: transparent;">
+                                        <h3 style="color: #7f1d1d; margin: 4px 0 8px; font-size: 1.24rem; font-weight: 800; padding: 0; background: transparent;">
                                             Allergy Danger Detected
                                         </h3>
-                                        <p style="color: #fee2e2; margin: 0; font-size: 1.02rem; line-height: 1.55; font-weight: 500; padding: 0; background: transparent;">
+                                        <p style="color: #991b1b; margin: 0; font-size: 0.98rem; line-height: 1.55; font-weight: 500; padding: 0; background: transparent;">
                                             ${escapeHTML(a.allergy_warning.message)}
                                         </p>
                                         ${matchedChips ? `
                                             <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-                                                <span style="color: #fca5a5; font-size: 0.85rem; font-weight: 600;">Conflicting Allergens:</span>
+                                                <span style="color: #991b1b; font-size: 0.85rem; font-weight: 600;">Conflicting Allergens:</span>
                                                 ${matchedChips}
                                             </div>
                                         ` : ""}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else if (a.allergy_warning.level === "WARNING" || a.allergy_warning.level === "UNVERIFIED") {
+                        html += `
+                            <div class="allergy-warning-card">
+                                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                                    <div style="font-size: 2.2rem; line-height: 1; flex-shrink: 0;">⚠️</div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                                            <span class="allergy-pill-amber">UNVERIFIED • INSUFFICIENT DATA</span>
+                                            <span style="color: #b45309; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.04em;">VERIFY PHYSICAL PACKAGING</span>
+                                        </div>
+                                        <h3 style="color: #78350f; margin: 4px 0 8px; font-size: 1.18rem; font-weight: 800; padding: 0; background: transparent;">
+                                            Allergen Safety Unverified
+                                        </h3>
+                                        <p style="color: #92400e; margin: 0; font-size: 0.96rem; line-height: 1.55; font-weight: 500; padding: 0; background: transparent;">
+                                            ${escapeHTML(a.allergy_warning.message || "Product ingredients could not be verified from packaging or barcode databases. Inspect physical package before consuming.")}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -458,10 +829,10 @@
                                     <div style="font-size: 1.6rem; line-height: 1; flex-shrink: 0;">🛡️</div>
                                     <div style="flex: 1;">
                                         <div style="display: flex; align-items: center; gap: 8px;">
-                                            <span style="color: #34d399; font-weight: 800; font-size: 0.95rem;">Allergen Safety Check: SAFE</span>
-                                            <span style="background: rgba(16, 185, 129, 0.25); color: #34d399; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">VERIFIED</span>
+                                            <span style="color: #166534; font-weight: 800; font-size: 0.95rem;">Allergen Safety Check: SAFE</span>
+                                            <span style="background: #dcfce7; color: #166534; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">VERIFIED</span>
                                         </div>
-                                        <p style="color: #94a3b8; margin: 4px 0 0; font-size: 0.88rem; padding: 0; background: transparent;">
+                                        <p style="color: #15803d; margin: 4px 0 0; font-size: 0.88rem; padding: 0; background: transparent;">
                                             ${escapeHTML(a.allergy_warning.message || "No conflicting allergens detected for your active profile.")}
                                         </p>
                                     </div>
@@ -471,45 +842,101 @@
                     }
                 }
 
-                // Overall assessment
+                // Macro Nutri-Bars (Scannable in 5 Seconds)
+                const nut = a.nutrition || {};
+                const energy = nut.energy_kcal != null ? `${Math.round(nut.energy_kcal)} kcal` : "N/A";
+
+                let sugarVal = nut.sugars_g != null ? `${nut.sugars_g}g` : "N/A";
+                let sugarBadge = "";
+                if (nut.sugars_g != null) {
+                    if (nut.sugars_g > 22.5) sugarBadge = '<span class="macro-badge badge-high">High</span>';
+                    else if (nut.sugars_g > 5.0) sugarBadge = '<span class="macro-badge badge-med">Med</span>';
+                    else sugarBadge = '<span class="macro-badge badge-low">Low</span>';
+                }
+
+                let fatVal = nut.saturated_fat_g != null ? `${nut.saturated_fat_g}g` : "N/A";
+                let fatBadge = "";
+                if (nut.saturated_fat_g != null) {
+                    if (nut.saturated_fat_g > 5.0) fatBadge = '<span class="macro-badge badge-high">High</span>';
+                    else if (nut.saturated_fat_g > 1.5) fatBadge = '<span class="macro-badge badge-med">Med</span>';
+                    else fatBadge = '<span class="macro-badge badge-low">Low</span>';
+                }
+
+                let sodVal = nut.sodium_mg != null ? `${Math.round(nut.sodium_mg)}mg` : "N/A";
+                let sodBadge = "";
+                if (nut.sodium_mg != null) {
+                    if (nut.sodium_mg > 600) sodBadge = '<span class="macro-badge badge-high">High</span>';
+                    else if (nut.sodium_mg > 120) sodBadge = '<span class="macro-badge badge-med">Med</span>';
+                    else sodBadge = '<span class="macro-badge badge-low">Low</span>';
+                }
 
                 html += `
-                    <div class="result-section">
-                        <h3>Overall Assessment</h3>
-                        <div class="markdown-content">
-                            ${renderMarkdown(a.overall_assessment)}
+                    <div class="macro-grid">
+                        <div class="macro-card">
+                            <div class="macro-label">Energy</div>
+                            <div class="macro-val">${escapeHTML(energy)}</div>
+                            <span class="macro-badge" style="background: var(--teal-soft); color: var(--teal);">Per 100g</span>
+                        </div>
+                        <div class="macro-card">
+                            <div class="macro-label">Sugars</div>
+                            <div class="macro-val">${escapeHTML(sugarVal)}</div>
+                            ${sugarBadge}
+                        </div>
+                        <div class="macro-card">
+                            <div class="macro-label">Saturated Fat</div>
+                            <div class="macro-val">${escapeHTML(fatVal)}</div>
+                            ${fatBadge}
+                        </div>
+                        <div class="macro-card">
+                            <div class="macro-label">Sodium</div>
+                            <div class="macro-val">${escapeHTML(sodVal)}</div>
+                            ${sodBadge}
                         </div>
                     </div>
                 `;
 
-                // Ingredient analysis
-
+                // Accordion 1: Overall Assessment & Health Summary
                 html += `
-                    <div class="result-section">
-                        <h3>Ingredient Analysis</h3>
-                        <ul>
+                    <details class="report-accordion" open>
+                        <summary>Overall Assessment &amp; Health Verdict</summary>
+                        <div class="accordion-body markdown-content">
+                            ${renderMarkdown(a.overall_assessment)}
+                            <hr style="border: none; border-top: 1px solid var(--border); margin: 18px 0 14px;">
+                            <h4 style="color: var(--teal); margin: 0 0 8px; font-size: 1.05rem;">Health Summary</h4>
+                            ${renderMarkdown(a.health_summary)}
+                        </div>
+                    </details>
                 `;
 
-                if (Array.isArray(a.ingredient_analysis)) {
+                // Accordion 2: Detailed Ingredient Analysis
+                const ingList = Array.isArray(a.ingredient_analysis) ? a.ingredient_analysis : [];
+                html += `
+                    <details class="report-accordion">
+                        <summary>Detailed Ingredient Analysis (${ingList.length} items)</summary>
+                        <div class="accordion-body">
+                `;
 
-                    a.ingredient_analysis.forEach(item => {
-
+                if (ingList.length > 0) {
+                    html += `<ul style="margin: 0; padding-left: 20px;">`;
+                    ingList.forEach(item => {
                         html += `
-                            <li>
-                                <b>${escapeHTML(item.ingredient || "Unknown ingredient")}</b>
-                                — ${escapeHTML(item.category || "Uncategorized")}
-                                <br>
-                                ${renderMarkdown(item.explanation)}
+                            <li style="margin-bottom: 12px; color: var(--text);">
+                                <b style="color: var(--amber);">${escapeHTML(item.ingredient || "Unknown ingredient")}</b>
+                                — <span style="color: var(--muted);">${escapeHTML(item.category || "Uncategorized")}</span>
+                                <div style="margin-top: 4px; font-size: 0.9rem; color: var(--muted);">
+                                    ${renderMarkdown(item.explanation)}
+                                </div>
                             </li>
                         `;
-
                     });
-
+                    html += `</ul>`;
+                } else {
+                    html += `<p style="color: var(--muted); margin: 0;">No ingredient breakdown available for this product.</p>`;
                 }
 
                 html += `
-                        </ul>
-                    </div>
+                        </div>
+                    </details>
                 `;
 
                 // Allergen information
@@ -518,15 +945,21 @@
                     : [];
 
                 let allergyStatusHtml = "";
-                if (a.allergy_warning && (a.allergy_warning.level === "DANGER" || a.allergy_warning.level === "WARNING")) {
+                if (a.allergy_warning && a.allergy_warning.level === "DANGER") {
                     allergyStatusHtml = `
-                        <div style="margin: 0 24px 18px; padding: 12px 16px; border-radius: 10px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; font-weight: 600;">
+                        <div style="margin: 0 24px 18px; padding: 12px 16px; border-radius: 10px; background: #fee2e2; border: 1px solid #f87171; color: #991b1b; font-weight: 600;">
                             🚨 <b>Profile Alert:</b> Conflict detected with your profile allergy (${escapeHTML(a.allergy_warning.matched.join(", ").toUpperCase())})!
+                        </div>
+                    `;
+                } else if (a.allergy_warning && (a.allergy_warning.level === "WARNING" || a.allergy_warning.level === "UNVERIFIED")) {
+                    allergyStatusHtml = `
+                        <div style="margin: 0 24px 18px; padding: 12px 16px; border-radius: 10px; background: #fef3c7; border: 1px solid #fbbf24; color: #92400e; font-weight: 600;">
+                            ⚠️ <b>Profile Notice:</b> Ingredients could not be verified from packaging or barcode databases.
                         </div>
                     `;
                 } else if (a.allergy_warning && a.allergy_warning.level === "SAFE") {
                     allergyStatusHtml = `
-                        <div style="margin: 0 24px 18px; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; font-size: 0.9rem;">
+                        <div style="margin: 0 24px 18px; padding: 10px 14px; border-radius: 8px; background: #dcfce7; border: 1px solid #86efac; color: #166534; font-size: 0.9rem;">
                             ✓ <b>Profile Check:</b> No allergens conflicting with your active profile.
                         </div>
                     `;
@@ -538,21 +971,10 @@
                         <p>
                             ${allergens.length
                         ? allergens.map(item => escapeHTML(item)).join(", ")
-                        : "No allergen information available."
+                        : "No allergen tags declared on packaging label."
                     }
                         </p>
                         ${allergyStatusHtml}
-                    </div>
-                `;
-
-                // Health summary
-
-                html += `
-                    <div class="result-section">
-                        <h3>Health Summary</h3>
-                        <div class="markdown-content">
-                            ${renderMarkdown(a.health_summary)}
-                        </div>
                     </div>
                 `;
 

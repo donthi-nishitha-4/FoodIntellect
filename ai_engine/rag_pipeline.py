@@ -54,8 +54,15 @@ def _compute_health_score(product: ProductData) -> int:
         score = 100 - (sugars_g * 1.2) - (saturated_fat_g * 2.0) - (sodium_mg * 0.02)
     Clamped to [10, 100].
 
-    Penalises high-sugar, high-saturated-fat, high-sodium products more heavily.
+    If product is unverified or has no ingredients/nutrition, return 0 (uncalculated).
     """
+    n = product.nutrition
+    has_nutrients = any(v is not None for v in [n.sugars_g, n.saturated_fat_g, n.sodium_mg, n.energy_kcal])
+    is_unknown = "unknown product" in product.product_name.lower() or not product.ingredients
+
+    if not has_nutrients or is_unknown:
+        return 0
+
     sugars = product.nutrition.sugars_g or 0.0
     sat_fat = product.nutrition.saturated_fat_g or 0.0
     sodium = product.nutrition.sodium_mg or 0.0

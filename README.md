@@ -39,7 +39,7 @@ An AI-powered household food intelligence and allergen defense platform combinin
 - Specialized Food Nutritionist system prompt injecting active profile allergies and dietary goals.
 - Decouples dietary improvement recommendations (whole-grain, lower sodium) from allergy alerts to avoid confusing users.
 
-### 3. Hotstar / Netflix-Style Family Multi-Profile Architecture (Member 3)
+### 3. Hotstar / Netflix-Style Family Multi-Profile Architecture (Member 2)
 - Single family login allows parents to manage independent sub-profiles for children and spouses.
 - Quick 1-click active avatar switcher in the UI.
 - Real-time active member protection banner on Home (*"Protecting C (Allergies: Cashews)"*).

@@ -50,19 +50,38 @@ def get_all_profiles(request: Request, db: Session = Depends(get_db)):
         })
     return {"success": True, "profiles": profiles_list}
 
-@router.get("/profile")
-def get_profile(user_id: Optional[int] = Query(None), email: Optional[str] = Query(None), db: Session = Depends(get_db)):
-    """Fetch permanent user profile by ID or email, or return the default/latest user."""
-    query = db.query(User)
-    if user_id:
-        user = query.filter(User.id == user_id).first()
-    elif email:
-        user = query.filter(User.email == email.strip().lower()).first()
-    else:
-        user = query.order_by(User.id.desc()).first()
+def _require_auth(request: Request, db: Session) -> User:
+    current_user = get_current_user_optional(request, db)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return current_user
 
-    if not user:
-        return {"success": False, "profile": None}
+
+def _authorize_target_user(target: Optional[User], current_user: User) -> User:
+    if not target:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    if target.id != current_user.id and target.parent_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Unauthorized access to this profile")
+    return target
+
+
+@router.get("/profile")
+def get_profile(
+    request: Request,
+    user_id: Optional[int] = Query(None),
+    email: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+):
+    """Fetch authenticated user or authorized family member profile."""
+    current_user = _require_auth(request, db)
+    if user_id:
+        target = db.query(User).filter(User.id == user_id).first()
+        user = _authorize_target_user(target, current_user)
+    elif email:
+        target = db.query(User).filter(User.email == email.strip().lower()).first()
+        user = _authorize_target_user(target, current_user)
+    else:
+        user = current_user
 
     return {
         "success": True,
@@ -78,31 +97,35 @@ def get_profile(user_id: Optional[int] = Query(None), email: Optional[str] = Que
 
 @router.post("/profile")
 def save_profile(profile: UserProfile, request: Request, db: Session = Depends(get_db)):
+    current_user = _require_auth(request, db)
     name = profile.name.strip()
     if not name:
         raise HTTPException(status_code=400, detail="Name is required")
 
-    email = profile.email.strip().lower() if profile.email else f"{name.lower().replace(' ', '_')}@family.local"
+    email = profile.email.strip().lower() if profile.email else f"{name.lower().replace(' ', '_')}_{current_user.id}@family.local"
 
     try:
-        current_user = get_current_user_optional(request, db)
         user = None
         if profile.id:
-            user = db.query(User).filter(User.id == profile.id).first()
+            target = db.query(User).filter(User.id == profile.id).first()
+            user = _authorize_target_user(target, current_user)
         elif profile.email:
             existing = db.query(User).filter(User.email == email).first()
-            if existing and existing.name.lower() == name.lower():
+            if existing and (existing.id == current_user.id or existing.parent_id == current_user.id) and existing.name.lower() == name.lower():
                 user = existing
             elif existing:
                 # Same email used across family: guarantee unique slug in DB
-                email = f"{name.lower().replace(' ', '_')}_{existing.id}@family.local"
+                email = f"{name.lower().replace(' ', '_')}_{current_user.id}_{existing.id}@family.local"
 
         if not user:
-            parent_id = current_user.id if (current_user and current_user.email != email) else None
+            # Ensure unique slug if name already exists under this household
+            if db.query(User).filter(User.email == email).first():
+                import uuid
+                email = f"{name.lower().replace(' ', '_')}_{current_user.id}_{uuid.uuid4().hex[:6]}@family.local"
             user = User(
                 name=name,
                 email=email,
-                parent_id=parent_id,
+                parent_id=current_user.id,
                 age=profile.age,
                 dietary_preference=profile.dietary_preference,
                 allergies=profile.allergies,
@@ -134,11 +157,13 @@ def save_profile(profile: UserProfile, request: Request, db: Session = Depends(g
         raise HTTPException(status_code=500, detail=f"Database error while saving profile: {err}")
 
 @router.delete("/profile/{user_id}")
-def delete_profile(user_id: int, db: Session = Depends(get_db)):
-    """Delete a family member profile."""
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="Profile not found")
+def delete_profile(user_id: int, request: Request, db: Session = Depends(get_db)):
+    """Delete an authorized family member sub-profile."""
+    current_user = _require_auth(request, db)
+    target = db.query(User).filter(User.id == user_id).first()
+    user = _authorize_target_user(target, current_user)
+    if user.id == current_user.id:
+        raise HTTPException(status_code=400, detail="Cannot delete the primary account profile.")
     name = user.name
     db.delete(user)
     db.commit()
@@ -146,13 +171,11 @@ def delete_profile(user_id: int, db: Session = Depends(get_db)):
 
 @router.get("/history/{user_id}")
 def get_user_history(user_id: int, request: Request, db: Session = Depends(get_db)):
-    """Fetch permanently saved analysis history strictly for this user."""
-    current_user = get_current_user_optional(request, db)
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Please sign in to access analysis history")
+    """Fetch permanently saved analysis history strictly for this user or authorized family member."""
+    current_user = _require_auth(request, db)
     if user_id != current_user.id:
         target = db.query(User).filter(User.id == user_id).first()
-        if target and target.parent_id and target.parent_id != current_user.id:
+        if not target or target.parent_id != current_user.id:
             raise HTTPException(status_code=403, detail="Unauthorized access to this family profile")
 
     user_records = db.query(AnalysisHistory).filter(
@@ -192,11 +215,20 @@ def get_user_history(user_id: int, request: Request, db: Session = Depends(get_d
     }
 
 @router.get("/analysis/{history_id}")
-def get_analysis_by_id(history_id: int, user_id: Optional[int] = None, db: Session = Depends(get_db)):
-    """Fetch a specific analysis record permanently stored in DB, re-evaluating safety for the user profile."""
+def get_analysis_by_id(history_id: int, request: Request, user_id: Optional[int] = None, db: Session = Depends(get_db)):
+    """Fetch a specific analysis record permanently stored in DB, re-evaluating safety for the authorized user profile."""
+    current_user = _require_auth(request, db)
     record = db.query(AnalysisHistory).filter(AnalysisHistory.id == history_id).first()
     if not record or not record.analysis:
         raise HTTPException(status_code=404, detail="Analysis record not found")
+
+    owner = db.query(User).filter(User.id == record.user_id).first()
+    if not owner or (owner.id != current_user.id and owner.parent_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Unauthorized access to this analysis record")
+
+    if user_id:
+        target_user = db.query(User).filter(User.id == user_id).first()
+        _authorize_target_user(target_user, current_user)
     
     analysis_dict = json.loads(record.analysis)
     

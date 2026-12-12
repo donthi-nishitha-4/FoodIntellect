@@ -3,7 +3,7 @@ from sqlalchemy import create_engine
 # pyrefly: ignore[missing-import]
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = "sqlite:///./food_intellect.db"
+from app.core.config import DATABASE_URL
 
 engine = create_engine(
     DATABASE_URL,

@@ -1,8 +1,8 @@
 # FoodIntellect — Current Architecture, Decisions & System Flow
 
 > **Project:** FoodIntellect (AI-Powered Food Intelligence & Family Allergen Defense)  
-> **Last Updated:** 2026-12-03  
-> **State:** Demo-Ready Final-Year MVP (Validated in WSL2 Ubuntu & FastAPI)
+> **Last Updated:** 2026-12-12  
+> **State:** Security-Hardened, Demo-Ready Final-Year MVP (Validated in WSL2 Ubuntu — 62 passed)
 
 ---
 
@@ -109,4 +109,18 @@ Open **`http://localhost:8000`** in your browser (`Ctrl + Shift + R` on first lo
 - **Valid Barcodes:** `3017620422003` (Nutella — Milk & Tree Nuts), `7622210449283` (Oreo — Gluten & Soy), `5449000000996` (Coca-Cola).
 - **Invalid/Non-Food Guard Tests:** Try barcode `123` or upload a non-food photo to verify the honest rejection alerts.
 - **Ask AI Prompts:** `"Is hazelnut or cashew safe for my active profile?"`
+
+---
+
+## 5. Security Hardening & Discrepancy Resolution Log (2026-12-08)
+
+*(Discrepancies identified by **ThanuSree**; resolved and security-hardened by **Nishitha**)*
+
+- **Configuration & Recommender Fixes:** Wired `_DEFAULT_CATALOG` (`PRESEEDED_PRODUCTS`) into `/api/analyze/`, aligned `docker-compose.yml` (`app.main:app`, port `5445`), centralized `DATABASE_URL` in `app/db/session.py`, removed unused `_product_from_name()`, deduplicated `requirements.txt`, and added `pytest.ini` (`testpaths = tests`).
+- **Endpoint Security Hardening:**
+  - Enforced authentication (`401`) and household ownership (`403`) on `GET/POST/DELETE /api/user/profile*`, `GET /api/user/history/{user_id}`, and `GET /api/user/analysis/{history_id}`.
+  - Set `httponly=True` on `session_token` cookies and removed silent password initialization for passwordless/`@family.local` accounts in `/api/auth/login`.
+  - Added filename sanitization (`Path(...).name` + UUID), MIME/extension validation (`400`), and 10 MB upload cap (`413`) on `/api/ingest/image`.
+  - Restricted DB profile/allergy context loading in `/api/chat/` and `/api/analyze/` to authenticated household members.
+- **Validation:** `python3 -m pytest` passes **62 tests** (with 13 non-blocking `easyocr`/`torch` deprecation warnings).
 

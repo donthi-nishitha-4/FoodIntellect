@@ -141,3 +141,17 @@ Remove filename-based mock food generation (`_product_from_name`) from `/api/ing
 
 ### Rationale
 Prevents misleading or fabricated nutrition/allergen reports when non-food images or invalid barcodes are submitted during live testing and evaluation.
+
+---
+
+## ADR-011: Endpoint Security Hardening & Configuration Alignment (2026-12-08)
+
+### Context
+A consolidated repository audit by **ThanuSree** identified configuration discrepancies (`docker-compose.yml` entrypoint/port mismatch, hardcoded `DATABASE_URL` in `app/db/session.py`, `catalog=[]` in `/api/analyze/`, dead code `_product_from_name`, duplicate `requirements.txt` entries, and missing `pytest.ini`). A subsequent endpoint security review by **Nishitha** identified unauthenticated profile/history IDOR endpoints, `httponly=False` cookies, silent password initialization on legacy/sub-profile rows, and unsanitized image upload filenames.
+
+### Decision
+1. **Fixes by Nishitha for ThanuSree's Findings:** Wired `_DEFAULT_CATALOG` into `app/api/routes_analyze.py`, aligned `docker-compose.yml` (`app.main:app`, port `5445`), centralized `DATABASE_URL` in `app/db/session.py`, removed `_product_from_name()`, deduplicated `requirements.txt`, and added `pytest.ini`.
+2. **Security Hardening:** Enforced session auth and household ownership checks across all `/api/user/*`, `/api/chat/`, and `/api/analyze/` profile lookups; set `httponly=True` on `session_token` cookies; blocked passwordless/@family.local login takeovers; and added filename sanitization + 10 MB/MIME validation on `/api/ingest/image`.
+
+### Rationale
+Eliminates cross-account IDOR, XSS cookie exposure, and path-traversal risks while aligning deployment configuration and test coverage (**62 passed**).

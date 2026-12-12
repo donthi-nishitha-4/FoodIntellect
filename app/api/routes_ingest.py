@@ -1,9 +1,9 @@
 #pyrefly: ignore[missing-import]
-from fastapi import APIRouter, UploadFile, File, Form
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from src.core.llm import query_vision_llm
 from ai_engine.extraction.ocr_cleaner import _safe_parse_json, _build_product_data
 from pathlib import Path
-import json
+import uuid
 
 from ingestion.pipeline import IngestionPipeline
 from ingestion.openfoodfacts.client import OpenFoodFactsClient
@@ -18,55 +18,8 @@ _off_client = OpenFoodFactsClient()
 
 UPLOAD_FOLDER = Path("uploads")
 UPLOAD_FOLDER.mkdir(exist_ok=True)
-
-
-def _product_from_name(filename: str):
-    name = Path(filename).stem.lower().replace("-", " ").replace("_", " ")
-    keywords = set(name.split())
-
-    ingredients = ["Wheat Flour", "Water", "Salt"]
-    allergens = []
-
-    if "choco" in name or "cocoa" in name or "chocolate" in name:
-        ingredients = ["Wheat Flour", "Sugar", "Cocoa Powder", "Palm Oil", "Milk Powder"]
-        allergens = ["Gluten", "Milk"]
-    elif "protein" in name or "energy" in name:
-        ingredients = ["Pea Protein", "Oats", "Cocoa", "Stevia", "Sunflower Oil"]
-        allergens = ["Soy"]
-    elif "nut" in name or "almond" in name or "hazelnut" in name:
-        ingredients = ["Almond Flour", "Coconut Oil", "Honey", "Sea Salt", "Dates"]
-        allergens = ["Tree Nuts"]
-    elif "milk" in name or "dairy" in name:
-        ingredients = ["Milk", "Sugar", "Corn Starch", "Cream", "Vanilla"]
-        allergens = ["Milk"]
-    elif "fruit" in name or "granola" in name:
-        ingredients = ["Oats", "Dates", "Coconut", "Sunflower Seeds", "Honey"]
-        allergens = []
-    else:
-        if "soy" in name:
-            allergens = ["Soy"]
-        if "gluten" in name:
-            allergens.append("Gluten")
-
-    if "sugar" in keywords or "sweet" in keywords:
-        ingredients[1] = "Sugar"
-
-    nutrition = {
-        "energy_kcal": 250 + len(name) % 200,
-        "sugars_g": 5 + (len(name) % 18),
-        "saturated_fat_g": 1 + (len(name) % 7),
-        "sodium_mg": 40 + (len(name) % 180),
-        "protein_g": 2 + (len(name) % 10),
-        "fiber_g": 1 + (len(name) % 6),
-    }
-
-    product_name = name.title() if name else "Scanned Food Product"
-    return {
-        "product_name": product_name,
-        "ingredients": ingredients,
-        "allergens": allergens,
-        "nutrition": nutrition,
-    }
+MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 
 def _product_to_dict(product_data):
@@ -126,8 +79,19 @@ def barcode_lookup(barcode: str = Form(...)):
 async def upload_image(
     image: UploadFile = File(...)
 ):
-    file_path = UPLOAD_FOLDER / image.filename
+    safe_name = Path(image.filename or "label.jpg").name
+    ext = Path(safe_name).suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS and not (image.content_type or "").startswith("image/"):
+        raise HTTPException(status_code=400, detail="Please upload a valid image file (JPEG, PNG, or WebP).")
+
     image_bytes = await image.read()
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
+    if len(image_bytes) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image file is too large (max 10 MB).")
+
+    unique_name = f"{uuid.uuid4().hex[:12]}_{safe_name}"
+    file_path = UPLOAD_FOLDER / unique_name
 
     with open(file_path, "wb") as buffer:
         buffer.write(image_bytes)

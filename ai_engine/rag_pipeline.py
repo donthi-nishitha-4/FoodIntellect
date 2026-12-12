@@ -5,7 +5,7 @@ Orchestrates the full retrieval-augmented generation workflow:
 
   1. Retrieve relevant food-science evidence from VectorStore (DB or fallback).
   2. Format context using structured prompt templates.
-  3. Call LLM failover chain (Gemini → Groq → OpenRouter) for synthesis.
+  3. Call LLM failover chain (Groq → Gemini → OpenRouter) for synthesis.
   4. Parse and build a complete AnalysisResponse (summary, health_score,
      key_takeaways, confidence_score).
   5. Fall back to a deterministic rule-based summary if LLM is unavailable.

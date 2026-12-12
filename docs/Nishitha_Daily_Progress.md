@@ -8,6 +8,27 @@
 
 ---
 
+## 📅 Date: 2026-12-08 (Verified 2026-12-12)
+
+### 🔒 Repository Discrepancy Resolution & Endpoint Security Hardening
+*(Limitations & discrepancies identified by **ThanuSree**; fixed and security-hardened by **Nishitha**)*
+
+#### ⏱ Work Log
+- **Resolution of Repository Limitations & Discrepancies (Identified by ThanuSree → Fixed by Nishitha)**:
+  - **Catalog Recommender Integration (`app/api/routes_analyze.py`)**: Replaced `catalog=[]` with `_DEFAULT_CATALOG` built from `PRESEEDED_PRODUCTS` so `RecommenderEngine` surfaces real healthier product swaps in `/api/analyze/`.
+  - **Container & Config Alignment**: Updated `docker-compose.yml` entrypoint from non-existent `src.api.main:app` to `app.main:app` and aligned `DB_PORT` default to `5445`; updated `app/db/session.py` to import `DATABASE_URL` from `app/core/config.py`.
+  - **Dead Code & Dependency Cleanup**: Removed unused `_product_from_name()` from `app/api/routes_ingest.py`, deduplicated `requirements.txt` (`fastapi`, `uvicorn`, `python-dotenv`, `opencv-python-headless`), and aligned `ai_engine/rag_pipeline.py` docstring to `Groq → Gemini → OpenRouter`.
+  - **Test Discovery Isolation**: Added `pytest.ini` (`testpaths = tests`) so standalone scripts under `scripts/` are not collected by `pytest`.
+- **API Endpoint Security Audit & Hardening (Nishitha)**:
+  - **User & Family Profile Protection (`app/api/routes_user.py`)**: Added `_require_auth()` and `_authorize_target_user()` across `GET /api/user/profile`, `POST /api/user/profile`, `DELETE /api/user/profile/{user_id}`, and `GET /api/user/analysis/{history_id}`; fixed cross-account IDOR bug in `GET /api/user/history/{user_id}` (`if not target or target.parent_id != current_user.id`).
+  - **Auth & Session Hardening (`app/api/routes_auth.py`)**: Removed silent password-initialization backdoor on `POST /api/auth/login` for passwordless/sub-profile rows, blocked direct login for `@family.local` profiles, and set `httponly=True` on `session_token` cookies.
+  - **Upload & Context Isolation (`app/api/routes_ingest.py`, `app/api/routes_chat.py`, `app/api/routes_analyze.py`)**: Sanitized uploaded image filenames (`Path(...).name` + UUID prefix), enforced image MIME/extension and 10 MB size checks (`400`/`413`), and restricted DB profile/allergy context loading to authenticated household members.
+- **Automated Verification**:
+  - Added `test_insecure_user_endpoints_require_authentication` and `test_barcode_and_image_validation_guards` in `tests/test_api.py`.
+  - Ran `python3 -m pytest` in WSL2 Ubuntu: **62 passed, 13 warnings** (non-blocking third-party `easyocr`/`torch` deprecation warnings per ADR-004).
+
+---
+
 ## 📅 Date: 2026-12-03
 
 ### 🎨 MVP Demo Polish, Strict Input Validation & Architecture Documentation

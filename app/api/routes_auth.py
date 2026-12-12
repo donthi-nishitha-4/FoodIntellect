@@ -101,7 +101,7 @@ def register(req: RegisterRequest, response: Response, db: Session = Depends(get
     response.set_cookie(
         key="session_token",
         value=token,
-        httponly=False,
+        httponly=True,
         max_age=30 * 86400,
         samesite="lax",
         path="/"
@@ -131,11 +131,12 @@ def login(req: LoginRequest, response: Response, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=401, detail="No account found with this email")
 
-    # If profile was created before login feature, initialize their password
-    if not user.password_hash:
-        user.password_hash = hash_password(req.password)
-        db.commit()
-    elif not verify_password(user.password_hash, req.password):
+    if user.email.endswith("@family.local") or not user.password_hash:
+        raise HTTPException(
+            status_code=401,
+            detail="This profile does not have direct login credentials. Sign in with the primary family account."
+        )
+    if not verify_password(user.password_hash, req.password):
         raise HTTPException(status_code=401, detail="Incorrect password. Please try again.")
 
     token = secrets.token_urlsafe(32)
@@ -146,7 +147,7 @@ def login(req: LoginRequest, response: Response, db: Session = Depends(get_db)):
     response.set_cookie(
         key="session_token",
         value=token,
-        httponly=False,
+        httponly=True,
         max_age=30 * 86400,
         samesite="lax",
         path="/"

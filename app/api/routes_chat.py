@@ -1,27 +1,32 @@
 #pyrefly: ignore[missing-import]
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 #pyrefly: ignore[missing-import]
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import User
+from app.api.routes_auth import get_current_user_optional
 from src.core.llm import LLMClient
 from schemas.contracts import ChatRequest, ChatResponse
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 @router.post("/", response_model=ChatResponse)
-def chat(request: ChatRequest, db: Session = Depends(get_db)):
+def chat(request: ChatRequest, http_request: Request, db: Session = Depends(get_db)):
     try:
         user_context = ""
-        if request.user_id:
-            user = db.query(User).filter(User.id == request.user_id).first()
-            if user:
-                user_context = (
-                    f"\nUser Profile:\n"
-                    f"- Dietary preference: {user.dietary_preference or 'None specified'}\n"
-                    f"- Known allergies: {user.allergies or 'None specified'}\n"
-                    f"- Age: {user.age or 'Not specified'}\n"
-                )
+        current_user = get_current_user_optional(http_request, db)
+        if current_user:
+            target_user = current_user
+            if request.user_id and request.user_id != current_user.id:
+                candidate = db.query(User).filter(User.id == request.user_id).first()
+                if candidate and candidate.parent_id == current_user.id:
+                    target_user = candidate
+            user_context = (
+                f"\nUser Profile:\n"
+                f"- Dietary preference: {target_user.dietary_preference or 'None specified'}\n"
+                f"- Known allergies: {target_user.allergies or 'None specified'}\n"
+                f"- Age: {target_user.age or 'Not specified'}\n"
+            )
 
         system_prompt = (
             "You are FoodIntellect, an expert AI nutritionist and food safety assistant. "

@@ -27,6 +27,7 @@ from app.db.session import get_db
 from app.db.models import AnalysisHistory
 from app.api.routes_auth import get_current_user_optional
 from ai_engine.routes_analyze_helper import execute_full_analysis
+from ingestion.openfoodfacts.client import PRESEEDED_PRODUCTS
 
 router = APIRouter(
     prefix="/analyze",
@@ -34,6 +35,33 @@ router = APIRouter(
 )
 
 _allergy_engine = AllergyEngine()
+
+
+def _build_default_catalog() -> List[ProductData]:
+    """Build an in-memory catalog from PRESEEDED_PRODUCTS for RecommenderEngine."""
+    catalog: List[ProductData] = []
+    seen_names = set()
+    for barcode, item in PRESEEDED_PRODUCTS.items():
+        name = item["product_name"]
+        if name in seen_names:
+            continue
+        seen_names.add(name)
+        n = item.get("nutrition", {})
+        catalog.append(ProductData(
+            product_id=f"seed_{barcode}",
+            product_name=name,
+            brand=item.get("brand"),
+            barcode=barcode,
+            ingredients=item.get("ingredients", []),
+            allergens=item.get("allergens", []),
+            categories=item.get("categories", []),
+            nutrition=NutritionFacts(**n),
+            source="openfoodfacts",
+        ))
+    return catalog
+
+
+_DEFAULT_CATALOG: List[ProductData] = _build_default_catalog()
 
 
 class ProductRequest(BaseModel):
@@ -105,24 +133,21 @@ def analyze_product(
         except (ValueError, TypeError):
             target_uid = None
 
-    if not target_uid and request is not None:
-        auth_user = get_current_user_optional(request, db)
-        if auth_user:
+    auth_user = get_current_user_optional(request, db) if request is not None else None
+    if target_uid and auth_user is not None:
+        from app.db.models import User as DBUser
+        candidate = db.query(DBUser).filter(DBUser.id == target_uid).first()
+        if not candidate or (candidate.id != auth_user.id and candidate.parent_id != auth_user.id):
             target_uid = auth_user.id
+    elif not target_uid and auth_user is not None:
+        target_uid = auth_user.id
 
-    if not user_allergies:
+    if not user_allergies and auth_user is not None:
         try:
             from app.db.models import User as DBUser
-            db_user = None
-            if target_uid:
-                db_user = db.query(DBUser).filter(DBUser.id == target_uid).first()
-            if not db_user:
-                db_user = db.query(DBUser).order_by(DBUser.id.desc()).first()
-            if db_user:
-                if not target_uid:
-                    target_uid = db_user.id
-                if db_user.allergies:
-                    user_allergies = [a.strip() for a in db_user.allergies.split(",") if a.strip()]
+            db_user = db.query(DBUser).filter(DBUser.id == target_uid).first() if target_uid else auth_user
+            if db_user and db_user.allergies:
+                user_allergies = [a.strip() for a in db_user.allergies.split(",") if a.strip()]
         except Exception as e:
             print(f"[WARN] Failed to fetch user allergies: {e}", flush=True)
 
@@ -139,7 +164,7 @@ def analyze_product(
             product=product,
             user_profile=user,
             allergy_check_result=allergy_result,
-            catalog=[],  # No catalog in web context; recommender skips gracefully
+            catalog=_DEFAULT_CATALOG,
         )
 
         # Build ingredient analysis list for frontend
@@ -197,12 +222,16 @@ def analyze_product(
                 rec_message = "⚠️ UNVERIFIED INGREDIENTS: Barcode data did not contain an ingredients list. Check physical packaging for allergens before consuming."
                 rec_type = "unverified_warning"
         else:
-            # Find a non-allergen takeaway for nutrition recommendation
-            rec_candidates = [
-                t for t in analysis_response.key_takeaways
-                if not t.startswith("✓ No matching") and not t.startswith("🚨") and not t.startswith("⚠ Allergen") and not t.startswith("⚠️ INSUFFICIENT")
-            ]
-            rec_message = rec_candidates[-1] if rec_candidates else "Compare nutrition labels for a lower-sugar or whole-grain alternative."
+            if analysis_response.recommendations:
+                top_rec = analysis_response.recommendations[0]
+                rec_message = f"Healthier swap: **{top_rec.product_name}** ({top_rec.brand or 'Alternative'}) — {top_rec.reason}"
+            else:
+                # Find a non-allergen takeaway for nutrition recommendation
+                rec_candidates = [
+                    t for t in analysis_response.key_takeaways
+                    if not t.startswith("✓ No matching") and not t.startswith("🚨") and not t.startswith("⚠ Allergen") and not t.startswith("⚠️ INSUFFICIENT")
+                ]
+                rec_message = rec_candidates[-1] if rec_candidates else "Compare nutrition labels for a lower-sugar or whole-grain alternative."
             rec_type = "healthier alternative"
 
         analysis_dict = {
@@ -270,21 +299,11 @@ def analyze_product(
             "fallback_reason": str(exc),
         }
 
-    # Save to DB history
+    # Save to DB history (only attribute to authenticated user/family when called over HTTP)
     try:
         saved_uid = target_uid or 0
-        if saved_uid == 0:
-            raw_uid = str(product_req.user_id).strip() if product_req.user_id else ""
-            saved_uid = int(raw_uid) if raw_uid.isdigit() else 0
-        if saved_uid == 0 and request is not None:
-            auth_user = get_current_user_optional(request, db)
-            if auth_user:
-                saved_uid = auth_user.id
-        if saved_uid == 0:
-            from app.db.models import User as DBUser
-            latest_user = db.query(DBUser).order_by(DBUser.id.desc()).first()
-            if latest_user:
-                saved_uid = latest_user.id
+        if saved_uid == 0 and auth_user is not None:
+            saved_uid = auth_user.id
         history_entry = AnalysisHistory(
             user_id=saved_uid,
             product_name=product.product_name,

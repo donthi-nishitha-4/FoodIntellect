@@ -51,3 +51,37 @@ def test_analyze_product_uses_input_values_not_hardcoded_mock():
     assert response_a["analysis"]["overall_assessment"] != response_b["analysis"]["overall_assessment"]
     assert "Moderate choice" not in response_a["analysis"]["overall_assessment"]
     assert "Moderate choice" not in response_b["analysis"]["overall_assessment"]
+
+
+def test_insecure_user_endpoints_require_authentication():
+    # pyrefly: ignore[missing-import]
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+
+    assert client.get("/api/user/profile").status_code == 401
+    assert client.post("/api/user/profile", json={"name": "Attacker"}).status_code == 401
+    assert client.delete("/api/user/profile/1").status_code == 401
+    assert client.get("/api/user/history/1").status_code == 401
+    assert client.get("/api/user/analysis/1").status_code == 401
+
+
+def test_barcode_and_image_validation_guards():
+    #pyrefly: ignore[missing-import]
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+
+    # Invalid barcode format should be rejected cleanly
+    bad_barcode = client.post("/api/ingest/barcode", data={"barcode": "abc12"})
+    assert bad_barcode.status_code == 200
+    assert bad_barcode.json()["success"] is False
+
+    # Non-image upload should be rejected with 400
+    bad_upload = client.post(
+        "/api/ingest/image",
+        files={"image": ("notes.txt", b"hello world", "text/plain")},
+    )
+    assert bad_upload.status_code == 400

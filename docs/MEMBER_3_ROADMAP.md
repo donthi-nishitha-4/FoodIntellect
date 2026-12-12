@@ -4,7 +4,8 @@
 > **Workload Share:** 33%  
 > **Git Branch:** `member3` → merged into `main`  
 > **Primary Output:** Working application gateway REST API and interactive user interface.  
-> **Status as of Git History:** Final integration into `main` is complete; the app layer and allergy logic are part of the current project baseline.
+> **Status as of Git History:** Final integration into `main` is complete; the app layer and allergy logic are part of the current project baseline.  
+> **Current Implementation Note (2026-12-12):** The planned Vite+React frontend in Sprint 3 was superseded by FastAPI + Jinja2 templates (`app/templates/`) styled with the minimalist culinary-health theme (`app/static/css/theme.css`), PBKDF2-SHA256 session auth, family multi-profiles, and hardened endpoints (see `docs/SYSTEM_ARCHITECTURE_AND_FLOW.md`).
 
 ---
 

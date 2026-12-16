@@ -273,6 +273,7 @@ class TestImagePreprocessor:
         We skip this test if cv2 is not installed.
         """
         try:
+            #pyrefly:ignore[missing-import]
             import cv2
         except ImportError:
             pytest.skip("cv2 not installed — skipping this test")
